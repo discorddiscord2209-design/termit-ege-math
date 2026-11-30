@@ -2833,6 +2833,69 @@
                 state = Object.assign({}, DEFAULT_STATE);
             }
 
+            const PROGRESS_API_URL = 'https://termit-ege-bot.termit-ege-2026.workers.dev/api/progress';
+            let serverSyncTimer = null;
+
+            function syncProgressToServer(immediate = false) {
+                if (!tg || !tg.initData) return;
+                const doSend = () => {
+                    try {
+                        fetch(PROGRESS_API_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-Tg-Init-Data': tg.initData
+                            },
+                            body: JSON.stringify({ state }),
+                            keepalive: true
+                        }).catch(() => {});
+                    } catch(e) {}
+                };
+                if (immediate) {
+                    if (serverSyncTimer) { clearTimeout(serverSyncTimer); serverSyncTimer = null; }
+                    doSend();
+                } else {
+                    if (serverSyncTimer) clearTimeout(serverSyncTimer);
+                    serverSyncTimer = setTimeout(doSend, 500);
+                }
+            }
+
+            function mergeCloudState(cloudData) {
+                if (!cloudData || typeof cloudData !== 'object') return false;
+                let changed = false;
+                if (Array.isArray(cloudData.solvedIds)) {
+                    const merged = Array.from(new Set([...(state.solvedIds || []), ...cloudData.solvedIds]));
+                    if (merged.length !== (state.solvedIds || []).length) changed = true;
+                    state.solvedIds = merged;
+                }
+                if (cloudData.taskAttempts && typeof cloudData.taskAttempts === 'object') {
+                    state.taskAttempts = Object.assign({}, cloudData.taskAttempts, state.taskAttempts || {});
+                    changed = true;
+                }
+                if (cloudData.srsQueue && typeof cloudData.srsQueue === 'object') {
+                    state.srsQueue = Object.assign({}, cloudData.srsQueue, state.srsQueue || {});
+                }
+                if (cloudData.expertScores && typeof cloudData.expertScores === 'object') {
+                    state.expertScores = Object.assign({}, cloudData.expertScores, state.expertScores || {});
+                }
+                if (cloudData.variantBestScores && typeof cloudData.variantBestScores === 'object') {
+                    state.variantBestScores = Object.assign({}, cloudData.variantBestScores, state.variantBestScores || {});
+                }
+                if (Array.isArray(cloudData.sprintHistory) && cloudData.sprintHistory.length > (state.sprintHistory || []).length) {
+                    state.sprintHistory = cloudData.sprintHistory;
+                }
+                if (cloudData.converterScores && typeof cloudData.converterScores === 'object') {
+                    state.converterScores = Object.assign({}, state.converterScores, cloudData.converterScores);
+                }
+                if (changed) {
+                    storageSet('termit_ege_liquid_state_v2', JSON.stringify(state));
+                    updateDashboard();
+                    try { renderNumStrip(); } catch(e) {}
+                    try { renderTasks(); } catch(e) {}
+                }
+                return changed;
+            }
+
             function saveState() {
                 const serialized = JSON.stringify(state);
                 storageSet('termit_ege_liquid_state_v2', serialized);
@@ -2847,14 +2910,22 @@
                                 converterScores: state.converterScores,
                                 sprintHistory: (state.sprintHistory || []).slice(-5)
                             });
-                            tg.CloudStorage.setItem('termit_core_state_v2', compact, () => {});
+                            if (compact.length < 4000) {
+                                tg.CloudStorage.setItem('termit_core_state_v2', compact, () => {});
+                            }
                         }
                     } catch(e) {
                         console.warn('CloudStorage save error:', e);
                     }
                 }
+                syncProgressToServer(false);
                 updateDashboard();
             }
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'hidden') syncProgressToServer(true);
+            });
+            window.addEventListener('pagehide', () => syncProgressToServer(true));
 
             // EXPORT & IMPORT PROGRESS
             window.exportProgressJSON = function() {
@@ -5173,27 +5244,43 @@
                 }
             }
 
-            // Telegram CloudStorage Auto-Restore
+            // Telegram CloudStorage Auto-Restore (both full and compact keys)
             if (tg && tg.CloudStorage && tg.CloudStorage.getItem && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
                 try {
-                    tg.CloudStorage.getItem('termit_state_v2', function(err, val) {
-                        if (!err && val) {
-                            try {
-                                const cloudData = JSON.parse(val);
-                                if (cloudData && Array.isArray(cloudData.solvedIds)) {
-                                    state.solvedIds = Array.from(new Set([...state.solvedIds, ...cloudData.solvedIds]));
-                                    state.taskAttempts = Object.assign({}, cloudData.taskAttempts || {}, state.taskAttempts || {});
-                                    state.expertScores = Object.assign({}, cloudData.expertScores || {}, state.expertScores || {});
-                                    if (cloudData.converterScores) {
-                                        state.converterScores = Object.assign({}, state.converterScores, cloudData.converterScores);
-                                    }
-                                    storageSet('termit_ege_liquid_state_v2', JSON.stringify(state));
-                                    updateDashboard();
-                                    showToast('☁️ Прогресс синхронизирован с Telegram Cloud');
-                                }
-                            } catch(e) {}
+                    const restoreKey = (key) => {
+                        tg.CloudStorage.getItem(key, function(err, val) {
+                            if (!err && val) {
+                                try {
+                                    const cloudData = JSON.parse(val);
+                                    mergeCloudState(cloudData);
+                                } catch(e) {}
+                            }
+                        });
+                    };
+                    restoreKey('termit_state_v2');
+                    restoreKey('termit_core_state_v2');
+                } catch(e) {}
+            }
+
+            // Server-side Cloudflare D1 Auto-Restore
+            if (tg && tg.initData) {
+                try {
+                    fetch(PROGRESS_API_URL, {
+                        method: 'GET',
+                        headers: { 'X-Tg-Init-Data': tg.initData }
+                    })
+                    .then(r => r.ok ? r.json() : null)
+                    .then(res => {
+                        if (res && res.ok && res.state) {
+                            const hadNew = mergeCloudState(res.state);
+                            if (hadNew) {
+                                showToast('☁️ Прогресс восстановлен с сервера');
+                            }
+                        } else if ((state.solvedIds || []).length > 0) {
+                            syncProgressToServer(true);
                         }
-                    });
+                    })
+                    .catch(() => {});
                 } catch(e) {}
             }
 

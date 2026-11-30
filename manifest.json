@@ -1,0 +1,18 @@
+{
+  "name": "TERMIT ЕГЭ • Профильная математика ФИПИ 2026",
+  "short_name": "TERMIT ЕГЭ",
+  "description": "Интеллектуальный тренажёр по профильной математике ЕГЭ 2026. Банк прототипов ФИПИ, адаптивное обучение, Спринт 1-12, пошаговые решения.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#030611",
+  "theme_color": "#070d1e",
+  "icons": [
+    {
+      "src": "./avatar.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

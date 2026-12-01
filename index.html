@@ -2118,24 +2118,6 @@
                     </div>
                 </div>
             </div>
-
-            <!-- BACKUP & RESTORE DATA SECTION -->
-            <div class="card glass" style="padding: 18px 22px;">
-                <div class="card-header" style="margin-bottom: 10px;">
-                    <span class="card-title">Резервное копирование</span>
-                </div>
-                <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px;">
-                    Экспортируйте ваш прогресс в JSON-файл, чтобы не потерять статистику при очистке кэша браузера или переносе на другое устройство.
-                </p>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button type="button" class="btn" onclick="exportProgressJSON()">Экспорт JSON</button>
-                    <label class="btn" style="cursor: pointer;">
-                        Импорт JSON
-                        <input type="file" id="importFileInput" accept=".json" style="display: none;" onchange="importProgressFile(this.files[0])">
-                    </label>
-                    <button type="button" class="btn btn-danger" onclick="resetProgressConfirm()">Сбросить статистику</button>
-                </div>
-            </div>
         </section>
 
         <!-- TAB 2: TASKS PRACTICE -->

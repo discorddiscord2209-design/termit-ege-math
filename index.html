@@ -3279,8 +3279,11 @@
                 container.innerHTML = html;
             }
 
+            let tasksVisibleLimit = 25;
+
             window.openTasksForNumber = function(num) {
                 state.selectedNum = num;
+                tasksVisibleLimit = 25;
                 switchTab('tasks');
             };
 
@@ -3303,6 +3306,7 @@
 
             window.selectTaskNumber = function(num) {
                 state.selectedNum = num;
+                tasksVisibleLimit = 25;
                 renderNumStrip();
                 renderTasks();
             };
@@ -3313,6 +3317,7 @@
                     document.querySelectorAll('.filter-tag-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
                     state.selectedFilter = btn.getAttribute('data-filter');
+                    tasksVisibleLimit = 25;
                     renderTasks();
                 });
             });
@@ -3348,8 +3353,26 @@
                     return;
                 }
 
-                list.innerHTML = filtered.map(t => createTaskHTML(t)).join('');
+                const visibleTasks = filtered.slice(0, tasksVisibleLimit);
+                let html = visibleTasks.map(t => createTaskHTML(t)).join('');
+                if (filtered.length > visibleTasks.length) {
+                    const remaining = filtered.length - visibleTasks.length;
+                    const step = Math.min(25, remaining);
+                    html += `
+                        <div style="text-align: center; padding: 14px 0 24px;">
+                            <button type="button" class="btn btn-primary" onclick="loadMoreTasks()" style="width: 100%; max-width: 360px; padding: 12px 18px;">
+                                Показать ещё ${step} (показано ${visibleTasks.length} из ${filtered.length})
+                            </button>
+                        </div>
+                    `;
+                }
+                list.innerHTML = html;
             }
+
+            window.loadMoreTasks = function() {
+                tasksVisibleLimit += 25;
+                renderTasks();
+            };
 
             // GLOBAL VARIANT SESSION TRACKING
             let variantAnswers = {};
@@ -3360,6 +3383,9 @@
             function wrapFigureSVG(figSVG, extraClass = 'task-svg') {
                 if (!figSVG) return '';
                 const trimmed = figSVG.trim();
+                if (trimmed.startsWith('<div') || trimmed.startsWith('<img')) {
+                    return trimmed;
+                }
                 if (trimmed.startsWith('<svg')) {
                     if (/class="/.test(trimmed)) {
                         return trimmed.replace(/class="([^"]*)"/, `class="$1 ${extraClass} grid-graph-svg"`);

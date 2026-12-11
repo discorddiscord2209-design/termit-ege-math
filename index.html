@@ -2369,6 +2369,35 @@
                 </button>
             </div>
 
+            <!-- WEEKLY LEADERBOARD -->
+            <div class="card glass" style="margin-bottom: 16px;" id="leaderboardCard">
+                <div class="card-header">
+                    <span class="card-title">🏆 Рейтинг учеников (Топ-10)</span>
+                    <button type="button" class="btn" onclick="loadLeaderboard(true)" style="padding:4px 10px; font-size:12px;">Обновить</button>
+                </div>
+                <div id="leaderboardList" style="font-size:13px; color:var(--text-muted);">
+                    Загрузка рейтинга...
+                </div>
+            </div>
+
+            <!-- DAILY STREAK & WEAK SPOTS -->
+            <div class="card glass" style="margin-bottom: 16px;">
+                <div class="card-header">
+                    <span class="card-title">Ритм дня и слабые места</span>
+                    <span class="tag" id="streakBadge">🔥 0 дн.</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:13.5px;">
+                    <span style="color:var(--text-sub);">Цель сегодня:</span>
+                    <strong id="dailyGoalText" style="font-family:'JetBrains Mono'; color:var(--text-main);">0 / 5 задач</strong>
+                </div>
+                <div class="progress-track" style="margin: 6px 0 14px;">
+                    <div class="progress-fill" id="dailyGoalFill" style="width: 0%;"></div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="startWeakSpotsTraining()" style="width: 100%; justify-content: center;">
+                    🎯 Закрыть слабые места
+                </button>
+            </div>
+
             <div class="grid-2">
                 <!-- PREDICTED SCORE WIDGET -->
                 <div class="card glass">
@@ -2445,68 +2474,6 @@
                     </div>
                 </div>
                 <div class="heatmap-grid" id="dashHeatmap"></div>
-            </div>
-
-            <!-- DAILY STREAK & WEAK SPOTS -->
-            <div class="card glass" style="margin-bottom: 16px;">
-                <div class="card-header">
-                    <span class="card-title">Ритм дня и слабые места</span>
-                    <span class="tag" id="streakBadge">🔥 0 дн.</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:13.5px;">
-                    <span style="color:var(--text-sub);">Цель сегодня:</span>
-                    <strong id="dailyGoalText" style="font-family:'JetBrains Mono'; color:var(--text-main);">0 / 5 задач</strong>
-                </div>
-                <div class="progress-track" style="margin: 6px 0 14px;">
-                    <div class="progress-fill" id="dailyGoalFill" style="width: 0%;"></div>
-                </div>
-                <button type="button" class="btn btn-primary" onclick="startWeakSpotsTraining()" style="width: 100%; justify-content: center;">
-                    🎯 Закрыть слабые места
-                </button>
-            </div>
-
-            <!-- WEEKLY LEADERBOARD -->
-            <div class="card glass" style="margin-bottom: 16px;" id="leaderboardCard">
-                <div class="card-header">
-                    <span class="card-title">🏆 Рейтинг учеников (Топ-10)</span>
-                    <button type="button" class="btn" onclick="loadLeaderboard(true)" style="padding:4px 10px; font-size:12px;">Обновить</button>
-                </div>
-                <div id="leaderboardList" style="font-size:13px; color:var(--text-muted);">
-                    Загрузка рейтинга...
-                </div>
-            </div>
-
-            <!-- GENTLEMAN SET CHECKLIST -->
-            <div class="card glass">
-                <div class="card-header">
-                    <span class="card-title">Стратегия «Джентльменский набор» (78 баллов)</span>
-                </div>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
-                    <div class="glass-inner" style="padding: 16px; border-radius: var(--radius-lg);">
-                        <strong style="color: var(--text-main); font-size: 14px;">1. Часть 1 (№1–12)</strong>
-                        <p style="color: var(--text-muted); margin-top: 6px; font-size: 13px; line-height: 1.5;">
-                            12 первичных баллов = <strong>66 тестовых</strong>. Решается за 25–30 минут без единой вычислительной ошибки.
-                        </p>
-                    </div>
-                    <div class="glass-inner" style="padding: 16px; border-radius: var(--radius-lg);">
-                        <strong style="color: var(--text-main); font-size: 14px;">2. №13 · Уравнение (2 б.)</strong>
-                        <p style="color: var(--text-muted); margin-top: 6px; font-size: 13px; line-height: 1.5;">
-                            Тригонометрия / логарифмы + отбор корней. Даёт <strong>+4 тестовых балла (70 б.)</strong>.
-                        </p>
-                    </div>
-                    <div class="glass-inner" style="padding: 16px; border-radius: var(--radius-lg);">
-                        <strong style="color: var(--text-main); font-size: 14px;">3. №15 · Неравенство (2 б.)</strong>
-                        <p style="color: var(--text-muted); margin-top: 6px; font-size: 13px; line-height: 1.5;">
-                            Метод рационализации. Строгий учёт ОДЗ. Даёт <strong>+4 тестовых балла (74 б.)</strong>.
-                        </p>
-                    </div>
-                    <div class="glass-inner" style="padding: 16px; border-radius: var(--radius-lg);">
-                        <strong style="color: var(--text-main); font-size: 14px;">4. №16 · Экономика (2 б.)</strong>
-                        <p style="color: var(--text-muted); margin-top: 6px; font-size: 13px; line-height: 1.5;">
-                            Кредиты (дифф/аннуитет) + таблицы. Обязательно описание модели. Итог: <strong>78 баллов!</strong>
-                        </p>
-                    </div>
-                </div>
             </div>
         </section>
 

@@ -67,33 +67,168 @@
         }
 
         [data-theme="light"] {
-            --bg-deep: #f4f6fb;
+            --bg-deep: #f1f5f9;
             --bg-surface: #ffffff;
-            --bg-surface-alt: #f0f4fa;
-            --bg-inset: #eef2f8;
-            --bg-elevated: rgba(255, 255, 255, 0.96);
+            --bg-surface-alt: #f8fafc;
+            --bg-inset: #f1f5f9;
+            --bg-elevated: rgba(255, 255, 255, 0.98);
 
-            --border-glass: #dbe2ee;
-            --border-glass-bright: #c5d0e2;
-            --border-specular: rgba(15, 23, 42, 0.06);
+            --border-glass: #cbd5e1;
+            --border-glass-bright: #94a3b8;
+            --border-specular: rgba(15, 23, 42, 0.08);
 
             --text-main: #0f172a;
             --text-sub: #334155;
-            --text-muted: #64748b;
+            --text-muted: #475569;
         }
 
         [data-theme="light"] body {
-            background-color: var(--bg-deep);
-            color: var(--text-main);
+            background-color: var(--bg-deep) !important;
+            color: var(--text-main) !important;
         }
 
         [data-theme="light"] .card,
-        [data-theme="light"] .glass {
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+        [data-theme="light"] .glass,
+        [data-theme="light"] .task-card,
+        [data-theme="light"] .header,
+        [data-theme="light"] .nav-dock,
+        [data-theme="light"] .modal-box,
+        [data-theme="light"] .calc-box,
+        [data-theme="light"] .scratchpad-panel {
+            background: #ffffff !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+        }
+
+        [data-theme="light"] .glass-inner,
+        [data-theme="light"] .score-breakdown-item,
+        [data-theme="light"] .heatmap-tile,
+        [data-theme="light"] .collapsible-box,
+        [data-theme="light"] .part2-workspace-box,
+        [data-theme="light"] .sprint-mode-card,
+        [data-theme="light"] .step-item,
+        [data-theme="light"] .answer-input-group,
+        [data-theme="light"] .part2-ans-input,
+        [data-theme="light"] .preset-card,
+        [data-theme="light"] .formula-card {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+
+        [data-theme="light"] .answer-input-group input,
+        [data-theme="light"] .part2-ans-input,
+        [data-theme="light"] textarea,
+        [data-theme="light"] input[type="text"] {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        [data-theme="light"] .btn,
+        [data-theme="light"] .icon-btn,
+        [data-theme="light"] .num-btn,
+        [data-theme="light"] .filter-tag-btn,
+        [data-theme="light"] .nav-tab-btn,
+        [data-theme="light"] .math-chip-btn,
+        [data-theme="light"] .btn-minus-chip,
+        [data-theme="light"] .btn-kbd-toggle,
+        [data-theme="light"] .sprint-step-btn,
+        [data-theme="light"] .calc-key {
+            background: #f1f5f9 !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+
+        [data-theme="light"] .btn-primary,
+        [data-theme="light"] .num-btn.active,
+        [data-theme="light"] .filter-tag-btn.active,
+        [data-theme="light"] .nav-tab-btn.active,
+        [data-theme="light"] .sprint-step-btn.current {
+            background: #2563eb !important;
+            border-color: #2563eb !important;
+            color: #ffffff !important;
+        }
+
+        [data-theme="light"] .btn-telegram {
+            background: #0284c7 !important;
+            border-color: #0284c7 !important;
+            color: #ffffff !important;
+        }
+
+        [data-theme="light"] .btn-success {
+            background: #059669 !important;
+            border-color: #059669 !important;
+            color: #ffffff !important;
+        }
+
+        [data-theme="light"] .btn-danger {
+            background: #dc2626 !important;
+            border-color: #dc2626 !important;
+            color: #ffffff !important;
+        }
+
+        [data-theme="light"] .tag {
+            background: #e2e8f0 !important;
+            color: #1e293b !important;
+            border-color: #cbd5e1 !important;
+        }
+
+        [data-theme="light"] .tag.tag-solved {
+            background: #d1fae5 !important;
+            color: #065f46 !important;
+            border-color: #6ee7b7 !important;
+        }
+
+        [data-theme="light"] .tag.tag-part2 {
+            background: #dbeafe !important;
+            color: #1e40af !important;
+            border-color: #93c5fd !important;
+        }
+
+        [data-theme="light"] .big-metric,
+        [data-theme="light"] .card-title,
+        [data-theme="light"] .brand-title,
+        [data-theme="light"] .task-text,
+        [data-theme="light"] .heatmap-num,
+        [data-theme="light"] .score-breakdown-item .val,
+        [data-theme="light"] h1, [data-theme="light"] h2, [data-theme="light"] h3, [data-theme="light"] h4,
+        [data-theme="light"] strong,
+        [data-theme="light"] th, [data-theme="light"] td {
+            color: #0f172a !important;
+        }
+
+        [data-theme="light"] .analytics-table th,
+        [data-theme="light"] .variant-summary-table th {
+            background: #e2e8f0 !important;
+            color: #0f172a !important;
+        }
+
+        [data-theme="light"] .analytics-table td,
+        [data-theme="light"] .variant-summary-table td {
+            border-color: #cbd5e1 !important;
+        }
+
+        [data-theme="light"] .heatmap-topic,
+        [data-theme="light"] .score-breakdown-item .label,
+        [data-theme="light"] .big-metric-sub,
+        [data-theme="light"] .criteria-text {
+            color: #475569 !important;
+        }
+
+        [data-theme="light"] .figure-box {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
         }
 
         [data-theme="light"] .figure-box svg text {
-            fill: #0f172a;
+            fill: #0f172a !important;
+        }
+
+        [data-theme="light"] .toast-glass {
+            background: #0f172a !important;
+            color: #ffffff !important;
         }
 
         .task-search-wrap {
@@ -2246,10 +2381,10 @@
                         <span class="tag tag-part2" id="subStatusBadge">Базовый</span>
                     </div>
                     <p id="subStatusDesc" style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">
-                        Пригласите друга — вы оба получите <strong>+7 дней PRO</strong> автоматически.
+                        Пригласите <strong>3 друзей</strong> по вашей ссылке и получите <strong>+5 дней PRO</strong>.
                     </p>
                     <button type="button" class="btn btn-telegram" onclick="shareReferralInvite()" style="width: 100%; display:flex; align-items:center; justify-content:center; gap:8px;">
-                        🎁 Пригласить друга (+7 дн. PRO)
+                        🎁 Пригласить друзей (3 = +5 дн. PRO)
                     </button>
                 </div>
             </div>
@@ -3498,7 +3633,7 @@
 
             window.shareReferralInvite = function() {
                 triggerHaptic('medium');
-                const txt = 'Готовься к профильному ЕГЭ по математике в TERMIT ЕГЭ — 1003 задания ФИПИ! Заходи по моей ссылке и получи +7 дней PRO:';
+                const txt = 'Готовься к профильному ЕГЭ по математике в TERMIT ЕГЭ — 1003 задания ФИПИ!';
                 const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(myReferralLink)}&text=${encodeURIComponent(txt)}`;
                 if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
                 else window.open(shareUrl, '_blank');
@@ -4808,7 +4943,7 @@
                     <div class="card glass" style="padding: 24px; margin-bottom: 20px;">
                         <div style="text-align: center; margin-bottom: 20px;">
                             <h2 style="font-size: 20px; font-weight: 700; color: var(--text-main); margin: 4px 0;">Протокол полного экзамена КИМ</h2>
-                            <div style="font-size: 48px; font-weight: 800; font-family: 'JetBrains Mono'; color: #f9fafb; margin: 8px 0;">
+                            <div style="font-size: 48px; font-weight: 800; font-family: 'JetBrains Mono'; color: var(--text-main); margin: 8px 0;">
                                 ${testScore} <span style="font-size: 24px; color: var(--text-sub);">из 100 баллов</span>
                             </div>
                             <div style="display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 10px;">
@@ -5667,7 +5802,9 @@
                                     if (sub.active) badge.className = 'tag tag-solved';
                                 }
                                 if (desc) {
-                                    desc.innerHTML = `Приглашено друзей: <strong>${sub.referrals_count || 0}</strong>. За каждого друга — <strong>+7 дней PRO</strong> обоим!`;
+                                    const cnt = sub.referrals_count || 0;
+                                    const mod = cnt % 3;
+                                    desc.innerHTML = `Приглашено друзей: <strong>${cnt}</strong> • До <strong>+5 дней PRO</strong>: <strong>${mod}/3</strong> (осталось ${3 - mod})`;
                                 }
                             }
                             if (res.state) {

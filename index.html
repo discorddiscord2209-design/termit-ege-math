@@ -2331,6 +2331,19 @@
 
         <!-- TAB 1: DASHBOARD -->
         <section id="dashboard" class="section active">
+            <!-- COMPACT SUBSCRIPTION & REFERRAL BAR -->
+            <div class="card glass" style="padding: 10px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <span class="tag tag-part2" id="subStatusBadge">Базовый</span>
+                    <span id="subStatusDesc" style="font-size: 12.5px; color: var(--text-sub);">
+                        3 друга = <strong>+5 дней PRO</strong>
+                    </span>
+                </div>
+                <button type="button" class="btn btn-telegram" onclick="shareReferralInvite()" style="padding: 6px 12px; font-size: 12.5px;">
+                    🎁 Пригласить (3 = +5 дн.)
+                </button>
+            </div>
+
             <div class="grid-2">
                 <!-- PREDICTED SCORE WIDGET -->
                 <div class="card glass">
@@ -2409,37 +2422,22 @@
                 <div class="heatmap-grid" id="dashHeatmap"></div>
             </div>
 
-            <!-- DAILY STREAK, WEAK SPOTS & SUBSCRIPTION -->
-            <div class="grid-2" style="margin-bottom: 16px;">
-                <div class="card glass">
-                    <div class="card-header">
-                        <span class="card-title">Ритм дня и слабые места</span>
-                        <span class="tag" id="streakBadge">🔥 0 дн.</span>
-                    </div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:13.5px;">
-                        <span style="color:var(--text-sub);">Цель сегодня:</span>
-                        <strong id="dailyGoalText" style="font-family:'JetBrains Mono'; color:var(--text-main);">0 / 5 задач</strong>
-                    </div>
-                    <div class="progress-track" style="margin: 6px 0 14px;">
-                        <div class="progress-fill" id="dailyGoalFill" style="width: 0%;"></div>
-                    </div>
-                    <button type="button" class="btn btn-primary" onclick="startWeakSpotsTraining()" style="width: 100%; justify-content: center;">
-                        🎯 Закрыть слабые места
-                    </button>
+            <!-- DAILY STREAK & WEAK SPOTS -->
+            <div class="card glass" style="margin-bottom: 16px;">
+                <div class="card-header">
+                    <span class="card-title">Ритм дня и слабые места</span>
+                    <span class="tag" id="streakBadge">🔥 0 дн.</span>
                 </div>
-
-                <div class="card glass">
-                    <div class="card-header">
-                        <span class="card-title">Статус доступа и бонусы</span>
-                        <span class="tag tag-part2" id="subStatusBadge">Базовый</span>
-                    </div>
-                    <p id="subStatusDesc" style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">
-                        Пригласите <strong>3 друзей</strong> по вашей ссылке и получите <strong>+5 дней PRO</strong>.
-                    </p>
-                    <button type="button" class="btn btn-telegram" onclick="shareReferralInvite()" style="width: 100%; display:flex; align-items:center; justify-content:center; gap:8px;">
-                        🎁 Пригласить друзей (3 = +5 дн. PRO)
-                    </button>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:13.5px;">
+                    <span style="color:var(--text-sub);">Цель сегодня:</span>
+                    <strong id="dailyGoalText" style="font-family:'JetBrains Mono'; color:var(--text-main);">0 / 5 задач</strong>
                 </div>
+                <div class="progress-track" style="margin: 6px 0 14px;">
+                    <div class="progress-fill" id="dailyGoalFill" style="width: 0%;"></div>
+                </div>
+                <button type="button" class="btn btn-primary" onclick="startWeakSpotsTraining()" style="width: 100%; justify-content: center;">
+                    🎯 Закрыть слабые места
+                </button>
             </div>
 
             <!-- WEEKLY LEADERBOARD -->

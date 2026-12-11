@@ -504,13 +504,22 @@
             display: block;
         }
 
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+            cursor: pointer;
+        }
+
         .brand-title {
             min-width: 0;
-            overflow: hidden;
+            flex: 1;
         }
 
         .brand-title h1 {
-            font-size: 17px;
+            font-size: 16px;
             font-weight: 800;
             letter-spacing: -0.02em;
             color: var(--text-main);
@@ -519,12 +528,17 @@
         }
 
         .brand-title p {
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--text-muted);
             font-weight: 500;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+        }
+
+        @media (max-width: 600px) {
+            .header-btn-label { display: none; }
+            .brand-title h1 { font-size: 15px; }
         }
 
         .mobile-sub-stats {
@@ -2277,32 +2291,23 @@
         <!-- HEADER -->
         <header class="glass">
             <div class="brand" onclick="switchTab('dashboard')">
-                <div class="brand-logo" title="TERMIT ЕГЭ • Интеллектуальный тренажёр">
+                <div class="brand-logo" title="TERMIT ЕГЭ">
                     <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQIBAQICAgICAgICAwUDAwMDAwYEBAMFBwYHBwcGBwcICQsJCAgKCAcHCg0KCgsMDAwMBwkODw0MDgsMDAz/2wBDAQICAgMDAwYDAwYMCAcIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAz/wAARCAEAAQADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9/KKKKACiiigAooooAKKKKACimyzJBGzuwVUGWJOAB61yUnx68HRal9kPiHTfO3bf9Zlc/wC9jb+tcGNzTBYPlWLrRp823NJRv6Xaub0cNWq39lByt2Tf5HX0Uy3uY7uFJInSSOQblZTkMPUHvT67oyUldbGDQUUUUwCiiigAooooAKKKKACiikLBetAC0VymrfHDwlompmzude06O4U7WQSbth9CQCB+NdHpmq22s2UdzaTxXNvKMpJE4dWHsRXBhc1wWJqSo4etCco7qMk2vVJ3RvUw1anFTqQaT2bTV/QsUUUV3mAUUUUAFFFFABRRRQAUUUUAFFBOKKACiiigAooooA8M/bO8dXWl2Om6Fbu8cOpK81yVODIikAJ9CSSR3wK+eFQx454HSvqn9pz4O3HxK0G2vNOQSalpe4rFnBnjbG5R7ggEfiO9fMj+FtV/tH7I2m6gLkNt8o2z78+mMV/DfjrlObviedetCUqU1FU2k2rJK8VbZ8121u731uft3AuMwayxU4SSmm+ZXs99H6Wsj1n9lH4yReHbq60LV7+O3sJAJLNp3wsUmcMgJ4AIOccDIPrX0hDOk0aujq6MAVZTkEeor471b4A+KvD2gpqNxpUpgdC7pGQ8sA/20HI/DOO+K52f9qXW/wBm/wAC6xrlpNFe6do9nLdvYXkpWCUouQobrGWOFBHcjg9K+78N/EbNclqYXhfPsJUTqSUacmnze/JKKtK3Mk3a6d0tLM8LiTh7C41Vc0wFaNopuSuraLV3Wz0vrv3PumivIf2Pf20fBv7Zvw1TXfDFzJFd2wVNT0q5Ki80uUjOxwDgqedsi/KwHGCCB66DuFf1njcFXwleWGxUHCcXZp6NM/KKFenWpqrSknF7NC0UUVymwUUUUAFB6UVyvxl+NXhr4A/D3UPFHizVINI0XTU3SzynJZj92NFHLux4VVBJNaUaM6s1SpJyk3ZJatt9EiZzjCLlN2SOpLAjgivGf2pfjPBonhV9G0jUYTqd5II7jyJMvbxYO7JHQngeuCa+e/DX/BQa/wD2uPB95qehxTeHtCTUJ7NLXzQbuRE27WnZeFLqd2xTgAgZbGa2fAvwc8Q/Eq387TdPZrXk/aJm8qIn0DH7x+ma/nLxU8Q81hmGL4LyfCTeJhenUdnzRf2uVRv/AOBNpdUrWZ+h8LcPYWWHo51ja0fZO0oro+12/wAjmY3/AHeABkeles/skeObrRviEuiF2ax1RHPlk/LHKqlgwHYkAg+vHpXm+r+CtW8PXzWt3pt9b3CnGxoWJP0wOfwzXtX7KvwU1DR9aPiLV7eSzKRtHaQSDbIS3BkI6gY4APPJr8I8KcmzpcVYb6tTnB05XqNppKH2lK/dXVnu3t2+74qxuBeVVFUkpcy93VO76Nem577RRRX+gB+BhRRQTigAooooAKKKKACiiigAooooAKDRRQAUUUUAIy5oCe5paKVkAwwhhXyV/wAFJ/8Agm9/w1h4CmvPCmrXWi+KLFfOSw88ppetMOQk0f3Vl/uyjofvAjkfXFIyBhzXXl2LngsbRzCgo+0pS5otxUrP5/8ADmOJoRr0J4ebfLNWdna6P51vhF8a/Hf7Dvx/GqaULnRfEnh26az1LTbxSiXCK2JbS4TujY/A7WU5ANfvH+yr+0toH7WXwS0Xxt4dciz1WMia2dgZrC4T5ZbeTH8SNke4ww4Ir4l/4LqfsMQeKPCY+MvhyzWPV9EWO28SRxrj7ZZ5Cx3Jx1eIkKT3jYZ+4K8S/wCCG/7U7fB39oWX4e6jclNB8fnbbq7YWDUo1JjYenmoGjPqRH6V/RvGGGwfGnDC4lwMOXFUFaolu0viT72Xvxf8t1vt+a5PWrZJmn9mV5XpVPhb7vZ/PZ+Z+x1BpquCB706v5oP1AKKKM0AZnjDxXp/gfwzqGr6tdwWGl6XbSXd3czNtjt4kUs7sfQAE1+Dv/BQn9v/AFv9tv4vTXSSXNj4F0eVo9B0xzt2p0N1KO80g55+4pCDuT9vf8F7v2rn8LeBNH+E+k3BS68TKNS1vY2Ctmj4ihPtJKpYj0hx0NfPf/BFr9hWD9oL4wz+PvEtml14S8CzobWCZN0Wo6lw6KwPDJCuJCOhZoweMiv6K8MspwOQZJV4yzaN5K6pL8Lr+9J+6n0jd7M/N+J8ZXzDHQyXCPT7T/HXyS19T37/AIJL/wDBMDVfBWl23xA+IFzqtg2qxLNY+GFmaKNoyMpLeoPvMQcrEfug/NknaP0YtrKO0gWKNVSOMbVVRgKPQDsKfHEEHA/+vTq/C+Ic3qZxmlXNsVGKq1N2klotlfd2XVts+8y7BQwWFhhKTbjHa7vr1flfyE2fWk8vDZzTqM15FjsEY4FNEwJIyMiq+uavb6FpNxeXUixW9qhlkcnAVQMmvnj9nf4wNd/GTVDfSMkfieRmjDscRyAkxr7ZXK/UCvjuIuNMFlGY4LLsQ/exMnFa/DZaN+smorbdvoetgMnr4vD1sTT2pK/r/wAMrs+khzRSKcqKWvsjyQooooAKKKKACiiigAooooAKKKKACiiigAooqtqmsW2iWM91eTwWtrbIZJZppBHHEo6szHAA9zTSu7ITdtWWaQuFOD3r5n+LP/BXj4DfCW5mtn8Zx+Ir2BirW+g276hyO3mLiL/x+vmz4n/8HE+jWM0sPhH4aatqB/5Z3GsalHaKffy4lkP/AI8K+xyvw94jzGzwuDm0+rXKvvlZHi4viPLcNpVrK/Za/lc/Rbxt4RsPH3hLVND1OFbjTdYtZbK7ibpJFIhRx+RNfzm+PdK1n9mz4/atp0MkkGueANeeOGQHDGa0nzG//Atin/gVfWPjH/gv98Y/ESPHpWi+BvD6nhStnNeSD8ZJAp/75r5B+LHxT1r43fFDWPF/iKe3udd16cXN5LBbLbxyOEVMhF4HCj69epr+ifCXgTO8iniIZrGKpVYr3ebmfMvJaWabvr2Pzji7PcFj1SlhW+eD3tbT/hz+jT4V+O7b4m/DnQfEdqQLbxBptvqMQBzhZolkA/Ddj8K6DcPf8q/ne0L9uT4weE/C+n6HpXxK8Z6ZpGl262tpZ2motDFbxKMKihcHAHA5qpeftn/F+8ctJ8U/iGxP/UwXX9Hr4iX0fMzlUk44qmo3dtJN26dF0Pcj4iYZRSdKTfXY/os3D3/KmTOAuM4JOK/nQg/bJ+L1uwKfFL4hoR3HiG7/APi63NK/4KC/HDSMeT8WfH2B2k1Z5R/4/moq/R6zZL3MVTfykv0ZUfEXC9aUvvQ//gon8bpfjf8Atr/EbxA0rTWVvqkmmWI6gW1p+4Tb9djN9XNftP8A8E9fgPF+zp+yB4I8OmFYtQbT01DU+MF7u4HnS59wWCfRBX8/dzfS3Gp/bHYS3Bm+0M8g3733biWB65PJz1ya+yvBX/BeT44+FVRdQg8FeIY1wMXGlPbMR9YZFA/75r9C8R+A82zLJ8FlOTqPs6C95OVruMVGNrqz+1e7W583w1n+EwuMrYvGN809rK+7u/0P2mDjIGaWvy6+HH/BxbIZUj8W/C44Jw1xourhiPU+XMg/9Dr6Q+Fv/Baz4D/EZ4orzXdS8JXMuBs1uweKMH/rrHvjH1LCv50zPw14mwF3iMHNrvG01/5K3+J+lYXifLMRpTrK/np+dj61rA+IniW/8KeF573TtKm1m7jIC20RwzAnlvUgegGan8G/EDRPiLoMOq6Bq2m63plx/qruxuUuIX+joSM+3WtQjd2r4DHYerOlOjCTpzaaUrK8X3s01ddmj6ChUgpRm0pLt0f3fofIXxP+NfiT4hyyWWqZ060jYFrGONogD237vmY/Xj2rjQTE4Zcq6ncCpwQfX619hfFv4S2HxR8OzW80SJfqhNrdBfnifsCe6noQa+bPgv8ADB/H3xK/sm6V47awLSX4BIKhG27M9iW4+ma/iHxH8POIaXEGHo1sRLEyxL5ac3dO6tdNa8vLe+mltVtY/a+HOIcvnl9SUKapKkryiu3dd77a63srnafCD9o3xjdyx2B0mXxPHGQhkjQrMgzj5nA2n6tj619HR5IyRgn9Kp6LoNpoOmRWllbw2trEMJFEm1VH0q9jmv6z4K4ezHKMD9XzLGyxMtLOSS5fJPWTXnJvbSx+U5xj8Pi63tMNRVNeT3/RfJBRRRX2R5AUUUUAFFFFABRRRQAUUUUAFFFNkbaOOtAHnf7Un7Tnhn9kz4R6h4u8T3DJa2uI7a2iwbjUbhgdkEQPV2weeigFjwDX4dftp/t9/EL9tfxPM+v6lLpvhlJM2fh2ylZbG2UdDIOPPk9XfPP3Qo4rvv8Agr/+1zd/tF/ta6ro1pds/hX4fyyaPp8Kt+7muFIF1cehLSAoD/diHqa+VmO8Z9a/sTwm8OMPlmCp5tjoKWIqJSV1f2aeqS/vNat7q9lbW/4xxdxLVxVeWFoStTjo7fafW/l2QkEhjjA5wBgCmv8AOeaU0V+2eZ8MN8sZzThxRRnFG47sCcc0mc5peooxVIaG4Of1p1J1FLTeocoZ4ozzijFIBgioE0KBj2INK1w0S5BOaM4XHrUbE4yOc9qaV3qG53X7O37Svjn9lzx1Hr/gjX7vRrguDc26tvs79QfuTwn5JF+o3DsQea/bf/gnt/wUF0H9uP4eSyxwxaP4v0dUXWNH8zcI88LPCTy8DEHBPKn5W5wT+CA4XPAr0H9lf9prWP2UPjz4f8b6Q8rDSpwL62U4F9ZsQJ4GHcMnI9GVD2r8v8SfDrC8QYOVfDwUcVBXjJac1vsy732TeqfW2h9Vw1xHVy6soVJN0nuu3mu1vxP6NzhuKwPDPw10vwn4i1bVLKF0utakEtyxckZGfujsCST9TV7wj4ktPGPhnT9W0+cXOn6pbR3lrKOksUih0b8VINaVfwriMDRqVYVK0E5023Ftaxdmnbs7Npn7xTryUGoS0ktfNb/mAGBRRRXSQFFFFABRRRQAUUUUAGaKKKACiiigArJ8d6//AMIr4M1bU8AnTrKe6Gf+mcbP/wCy1rVyfx4O34J+Lz6aJff+k8lbYeKlVjF9WvzM6rtBtH822ozSalqE17NI0s17I1zKzHJd5CXYn6kmolk8s8ngmm2M3nWcAwRmJP8A0EUs0BA4yf1r/SuEVCKi9El+R/Mrk23Jil93Q5oeTAro/DXwq1vXdpFp9lhbnzLg+WMeoHX9K7C0/Z0hMYN3qbOw5K28W0fm3+FfKZnxxkeBbjWxCbXSPvP8L/ieFjOJMtwrtVqq/Zav8NvmeXLlhwKCpDc8D3r2nS/g1oGluPMtp7k/9Np2I/IYFWtT+FOhavCYxpsUA7PESjL+Of518pLxfydVFGFOo13svy5rniy48y+MrKMmu9l/meGDpRWt438Jv4K8QyWLP5qbRJFJjHmIehx6jkH3FZIOa/T8Fi6OKowxOHleE0mn5M+zw+Ip16Ua1J3jJXTAUUnUYB7VY0rTpdX1O3s4QGmuXEaA+pPetatSMIOc3ZJXb8kaTnGMXKT0RAMk+tKyFTzXtOgfB3R9Ft1863XUJsfPJNkgn2XoBT9X+Ffh/VPlFj5B9YZGT+pFflcvF/JlWcFCbivtWVn8ua58S+PMB7TlUZNd7L/M8Ryc0q8GvV5/2eLKRS1vqFzCT0WZBIv5jBrlfE3wW1rRiTDHDfxrzmB/m/75OD/Ovpcu4/yLGNRhXUW+krx/F6fietg+KcsxD5YVUn2en56HHyuSxHaktofMlAYZUdc0psZY52SVJIXQ4ZXUqQfcGpQBCoxX2cZRaTg7nvcyeq2P3s/4JP8AiyXxh/wT6+GdxPI0stpp0mn7ic/Lbzywr/44i/lX0VXyv/wRfff/AME7PApP/PXUf/S6evqiv87OLaUaWeYynDRKrUX/AJOz+j8nm5YCjJ9YR/JBRRRXz56IUUUUAFFFFABRRRQAUUUUAFFFFABWL8R/Dj+MPAGt6RGwSTVNPuLNGPRTJEyA/m1bVIy7hVQm4SU47omUVJNM/mQ1bwpqHhDWp9IvraWHUtMmaxuIGUh45o2MboR6hlIr2j4Z/Dq08LadHPcxJLqkgy7MARB/sr7juetfqf8Athf8Ek/CP7SXxMXx1o14fC3i1yJL0iATWWqOF2rJLGCCsg4y6H5sDcCea838B/8ABFrUjr0cnifxrZjTkbLxaTat58o9N8vCfXa1f0HxZ4wQzbAUqGHbp3X7xdeb+VPrHr53V+x/MPG3APElessDllPmpPealFLyTu0156b9z4eayknmVIVeSSU4REUs7n0AHJP0r1n4Y/sLfFv4orHJYeC9UtrSQArc6ntsIyPUeaQxH0U1+pHwc/Ze8DfAfT44fDXh2wsp1UB7x0867m92mbLn6Age1d8kWGJ5zX43Wz13fsY/ed2SfR9oqClnGJcn1jBWX/gTvf8A8BR+cfhj/gjV401eNH1nxT4d0cHlkt4pb11Hp/Av6182ftA/C8fAf4zeIPB63x1MaHOsH2oxeUZsxo+duTj72Op6V+2TdDX5Af8ABQZR/wANlePv+v8Aj/8ASeKt8qx9avWaqPS36o8XxZ8PslyDJqNbLqbU3UScnJttcsn1dt10R8j/ALQcCpq+lsMbmgcE98bhXnoHP416D+0GT/a+mZ6CCT/0IV5/1r+1vD1/8Y7hvR/+lM8vhXXKaPo/zYAYArpfhDCJ/iHp+QPl3kZ9djVzWa6T4QSbfiJY+oEn/oDV6vFF/wCx8U/+nc//AElndnLawFZr+SX5M90s1+0XcMGSDNIse7GcbmAz+Ga+zPEP/BFvxHZ5k0bxto2oAjKpe2UtsT/wJC4/Svjjw7GG1qxZun2mLj/ga1+7MX+rX6V/C2a4yrQcPZve/wChx+D3BWU5/RxazOnzODhZqTTV+a+z8lvc/JD4l/8ABOr4wfDpXk/4RSXW7VOs2kXCXeR/uDEn/jteKanoF9oepPZ6jZ3dhdxH54LqB4ZV+qsAf0r92njDLXN/EX4P+Gfi3pD2PiXQtM1q2YYC3UIdk91b7yn3Ug1yU8+nf97G/ofa5x9HzAzi5ZViJQl2muZferNetmfhh4y8G2HivTDDcxqk6j91Mo+eM/1Hsa8J1fQrjRdWuLW6URyW7YJP3SOoYexHNfsL8Z/+CNFprOtPeeB/E50m3lbJ0/VYmuI4vZJVO/HswY+9Q/Br/giT4e034h6d4k+IWrw+JjpgUx6TaQGKyuWVsqZ2Y75FH9wBQeN2Rwf17gfxWo5PGdLFycqVm4xtdqXRLok9n06+vznCvh5xTgcY8BiqX7l/b5k4r015rPta/kexf8Eo/h3f/DH9gX4dadqcMlveXFlLqLROMNGtzPJPGCOx2Op/Gvoqo7e3W2iVEAVVGAAMAD0qSvxDNMfPHYytjais6kpSa7OTb/U/qTCYeNChChHaKS+5WCiiiuE6AooooAKKKKACiiigBMHPWloooAKCcUUUAAooooAKM0UYoAKKKKABuhr8fv8AgoMD/wANmeP+f+X+P/0nir9gW6Gvx/8A+Cg3/J5fj7/r/j/9J4q9vIf48vT9Ufg/0gn/AMIVD/r6v/SJnyR+0JzrGl/9cH/9CFefV6F+0IMaxpf/AFwk/wDQhXntf3J4ef8AJO4b0f8A6Uz854UX/CTR9H+bADArpvg8gb4h2PTpJ/6A1czXS/CE4+IVgfaT/wBAavV4oT/sfFL/AKdz/wDSWd2d/wDIvr/4Jfkz3fQyX1yxABwLmL/0Na/dqE/uxX4TaGdmtWBA5+0xf+hiv3YgGIl9wK/gzPt4fP8AQ936O7/d471p/wDt48UUUV88f0mFIfriloxQAUUUUAGcUCjGaKACiiigAooooAKKKKACijPNFABRRRQAUUA5ooAKKKKACiiigBG+6fpX5Af8FBiP+GzfHw7/AG6P/wBJ4q/X9uVP0r8f/wDgoOf+MzPH/P8Ay/x/+k8Ne5kP8eXp+qPwf6QP/Iiof9fV/wCkTPkr9oUj+1dLx1ED/wDoQrzsHn6mvQv2gVzq2me8D5/77FefbeRX9x+Hf/JO4X0f/pTPzfhL/kVUfR/mxcV0vwg4+INj9JP/AEBq5o8V0vwc/e/EHT+2RJ/6A1etxQv+EfFf9e5/+ks9DO1/wn1/8EvyZ7voZLaxZZ/5+Yv/AENa/dqHmFP90V+E+inbrViPS5i/9DWv3Yh4hT6Cv4Mz/eHz/Q9v6O38PHetP/28dRRRXzp/SoUUUUAFFFFABRRQDmgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKABuhr8f/wDgoMM/tmeP/wDr/j/9J4q/YBuhr8gP+Cgo3ftl+Pu2L6P/ANJ4q9zIf479P1R+D/SB/wCRFQ/6+r/0iZ8kftBjGraZ/wBcH/8AQhXntehftDH/AIm2lgdoJP8A0IV54rDpnJr+4/Dv/knsN6P/ANKZ+ccJf8imj6P82KeldL8Gxj4hWB5ziT/0Bq5knIrpfg8dvxDsB6CT/wBAavW4p/5E+K/69z/9JZ353/yL6/8Agl+TPeNFGzWbL/r5i/8AQxX7tQ8RL9BX4S6I2/WLI+lxFx/wNa/dqH/Ur9K/gvP94fP9D2/o7fw8d60//bx1FFFfPH9KhRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRQRRQAUUUHigAopMc0tABRRRQAUUDiigAboa/H/AP4KEPs/bK8fDnJv4/8A0nir9gD0r8uP+CsXwjuvB/7UT+IhFjTvFtlFcRyAcefCoilX64EbfRq9nI5pYhp9UfiXj1hKlXh6FWK0p1It+SalG/3tHwf+0Gc6tph/6YP/AOhCvPFw3QcivSP2i4fLm0uf+HbJEceuQa8zibdk1/cnhy1Lh7DcvRNf+TM/K+E5KWU0WvP82SMwB966f4Nx+f8AESxx0xJz/wBs2rl8ZB9q6v4GBj8QrcjlIYpHYjt8uP5tXr8WSjTyXFOX/PuX5M7c7dsurv8AuS/JnuWiArrdkO/2iIf+Piv3ch/1S/QV+Mn7KHwnm+Nf7QvhLQ4IzJFLqEdzdsB/q7eFhLIx9tq4+rAV+zcZ+QHpmv4Kz+S54RW+p9R9HjCVY4PGYmStGUopebim393Mh1FFFeAf0YFFFFABRQOKKACiig80AFFFFABRRRQAUUUUAFFFFABSYyfalooAKKKKACgUUUAFFFFACEZFeaftUfs26T+098LLnQNSf7Lcxnz9OvlXc9jOAQHA7qQSGXuD64I9Moq4TlCSnF2aOTH4GhjMPPC4mKlCaaaezTPwx/az/ZB8X/Cy6uNB8TaY9ncI5ksb5QWsr3bnBjl6EMOCDhhnkCvlfUNNl0i5khnjkiliba6uMFT6Gv6ZvEfhjT/FulS2Op2FnqVlNxJb3UKzRP8AVWBBr5++KH/BJr4EfFi4M+oeCIrS4P8Ay006+uLMj8EfH4YxX7h4eeL0MkpPB5hTcqTd7xtdPrZNrR9r7n4vR8J8Tl1SVPLqylQbuozupR8k0mpL1SfrqfgpEwZwOxOK9/8A2Z/2ePEPiy+S10fRr7VNe1XaI7S3j3PFH1BfsgJ5JYgAAZNfqp4G/wCCMn7P3gTUUu4vBtzqFxGdyHUNXurhVP8AulwK+ifh/wDC7w98LNLFj4d0TTNEtO8dnbrEH92IGWPuSa9Hj3xoo5rhHgMspSjCXxOVk3bW1k3pfz1Fi/CvH49LD4mvGnSv73LeUmuyukl66+h4h+wB+xFH+yz4Vn1HV5IL3xjrUareSx8xWMXUW8Z788s38RA7AV9HAcYo2gGlr+f61WVWbnPdn7BkuTYTKsHDA4KPLTgtF+bfdt6thRRRWZ6gGiiigAooooADRRRQAUUUUAFFFFABRRRQAUUY5ooAKKM80UAFFFFABRRQc0AFFFFABRRRQAUUUjNtoAWigHPSigAooooAKKKKACiikzk8fjQAtFFFABRR0oBBFABRRnNFABRRRQAUUUUAfiN/wXI/4L6/H/8AYR/b81r4ZeArbwZo3hrRtJsLu3udX0Z7ufVWuIfNeVXaVFCKxMYCA8xtk54Hx/bf8HWX7Wc5JXU/hi4HHy+Fs4/K4r+mHxH8PtD8YXEcuraPpWpyRKVja7s45ygPYF1OB7Cv59v+Dvzwvpfgr9qH4NwaRpem6ZFP4V1B5FtLWOBXIvYwCQgGTj1r0sLOlNqm4a9znqKSvJM8luv+DrH9rONiP7W+GERHUHwuM/rcV+wH/Bvd/wAFJviT/wAFMP2V/E/ij4l6do8Wp+HfEb6Ra6lpVk9pa6pF9nilJCFmXfG0hRijY+7kA5rL/wCDcH4Y+GvFn/BHn4U3upeHtCvruV9WDz3GnQyyOBql0BlmUk4GByegruv+Ctf/AAVl8C/8EfvgppiW2h2uueNfEQlTw34Xs3WzhKrjzLqdlU+VbozKCVUs7MFUZ3MuVdwm3SpwsxwvFc0nofauR6iiv5rE/wCDhH9vz452OqeL/BWigeFbCRjcnw/8OX1LS7ALyyPcOsrfKOuZAR3xX3D/AMEVf+Dkqb9tD4paZ8JvjPpOh+HvHOt5i0DXNKDQ6drkwUt9mkhdmME7BWKFWKSEFQEbaGieDqRXNuUq0W7H65UZr80P+Dij/grl8Tv+CYmh/Cy2+GFl4Xa98cz6i97e6zZPeCGK1WDakcayIAWafJZieEAA5Jr4U+Pn/B2z8UdV/Zz+H2l+CdJ8I6L8SbvTmm8Za5NYtNZ2tyJ5EigsraVyu5oUjldpGcKZdig4LBU8JUmlKK0Y5VYxdmf0NZoyK/IrUv8Agtl8ZvA//Bvv4X/aGubPwvqPxN1zxIfDi3l1prR2EsX26eIXf2dHUMxjhxhWCFjuxj5a+U9H/wCDtz4z3P7MsuhJ4Q8Kan8ZtR1mSCz1S20yYadb6d5SsrfZBIzTXXmmRQAwQIoZgT8pI4OpJNro7A6sVuf0Q0EgdxX83v7KX/B1Z+0D8NPjFY/8LdTw9458Hy3SW+rWkOiR6XqWnxlgHkgeLapkQZPlyod2CuVJyOo/bp/4OrvjD8Qfidrdt+z9pmneFfAPh+UpHrV/of8AaWo6hGDgXEyyAw2sTYJVGUsByzZyor6jVvYSrRauf0MlgK/Jb/g6v/aE+PXwL+D3w1Pwt1nxX4W8E6nfXi+J9Z8OySwXCTqsX2SCWeL54YnBnPBUOyAE8AHzr/giL/wcmeNf2nP2j9F+D3x0tfD9xfeL5GtvD/ibTLX7Cz3oUutrcwAmMiUKwSSMLh9qlTuDD6a/4OHP+CqPj/8A4JjfCX4d3Hw707wvdan461S7tLi41u0ku4reC3hSTasSugLO0i8sSAFPBJyCFGdOsotXYSmnFtM6H/g3O+Mfxi+Nf/BN/T9a+Mtzr2p6ims3cGgaprSMNQ1XSlWMxyyM4DSASmdFlbl0RTk8MfM/2gv+DnnwJ8Af2/tR+CNz8M/FOo2eieJbfwvqPiKLUYEEU8jxxu6WpXc8aPIBy6lgrEDoDzvgD/gtV8bfiJ/wQZ1n9oXRvBfh3WPiho3iF/D0sFlptzPpyQpdxRNfm1RzJhYpBlA+0N8xIXIr8D/jL+0D4r+LP7VOu/FLxFa2cHjTXPEQ8QXltDZPBAl6JUkCiFmLqu5F+QnPbPNb0cKqk5uasv1IlU5Yqx/aij7h+OKWvyq/4IE/8Fef2gv+Cifx38c+HPir4N0XT/DehaFHqVrq2n+H7vSxDdG4SMWzmWR0fzEZ3AGGHknqDx+qo5rgqU3CXLI2jJSV0fkn/wAHDf8AwWy+Lv8AwTf+PvgXwJ8L7fwlbJrXh59fv7/VtOe/kkJuZIEhRPMRUUeUzE8klgOAOfzzT/g64/avd9n9qfDAMOoPhfH/ALcV6b/weGxZ/b5+GJHX/hX6gf8Agyuq/Qv/AIITePvg94f/AOCS/wAFLbxPrfw0s9dh0i4W6i1O80+O7Rvt1yQHEhDg7dvXtivRj7OnQjNwvcw95zavY/LLwz/wdaftYxeKtNWRvhnravdRL/Z8fhl1e+y4HkqUnLhnztBUE5IwD0r9hv8Agun/AMFIPG//AATm/YY0bxz4G07Rl8U+JNes9FT+2IHuYdNWWCaeRjGrJvcCHYASACxJBxivpfwR4v8Ag74s8TW1r4c1T4b6lrHMtvFplzYTXPyjJZFjJfgc5HSvzv8A+Dv6LP8AwTl8Ebei/EKzP/khfVjGVOpVilGyKalGL1ufnQP+DrD9rOFj5up/C9B23eF9uf8AyYqOX/g64/axhPmjVvhYyLzg+GODj1/0jOK+w/8Agz48EaL41+BfxvOr6PpWpvb+JdOSNruzjnKA2RJALqcD6V+yCfBTwfGwI8LeGwVIII0u3GD/AN8VtXrUac3D2a0JhGcop8x8y/Fv/grn4W/ZO/4Jr+APjl8WrCbSNf8AG3h/T7y18K2QIvdQ1O5tVma0gWQgqq5ZmeTiNBlsnAb8W/j1/wAHVX7UnxS8azHwQ/hH4daVK5Fnp2naMmr3ZTPG+a5D+Y2OpSJB7V9/f8HEv/BHb46f8FIPjB4A8SfDPUfC+oaD4V0SfT30XVdVewkt7qS48yS4jJjZGEiCJDkgjyR1B4+lv+CVf/BN74ef8En/ANlrQLDXv+EQg+IuqRCTxP4mmeKNr+8cFmghmm2t5EQ+REG3IQuV3MTWNOVGFPnavJ9OxUlNu17I/H79mf8A4Ouf2kPhT40h/wCFkWvhT4m6GsgW9tJdMTRdSjXPPlzQAIr46CSJgfbqP3u/YU/br8Af8FDPgBp3xC+HmoS3WmXTtbXlncqI73SLtQDJa3CAnbIu4HglWVlZSVINfGv/AAXu/Y7+Cf7bH7G/jHxPpep+AYPiz4I0ufWtD1Wz1Gzjvb8QJ5kljKVbdNHLGrqqtkq+xlxyD+aX/BqF+1XqXwh/4KLS/Ds3Un/CNfFrRriKS3dyI1v7OJrm3mA/v+UtxGfUOP7oq506dWk6kI2a6CUpRlZu6Z/S5RQDkUV5x0BRRRQAV/Pf/wAHkC5/as+C/t4T1D/0ujr+hCv57/8Ag8efb+1d8F89D4S1D/0ujrrwH8dGVf4D9IP+DaxfL/4IzfCfB4V9X/8ATrd1+I//AAcqfF7VPiX/AMFfPiXY3s8zWfhC203QNOjZiRbQrZRTttHbdLcSv9TX7bf8G08nm/8ABGj4T44/eauP/Krd1+XP/B11+wVrvwu/bGT44WNlczeDPiVZ2tnf3sKZj03VreIQ+XIRwnnQJEyFvvNHIOoAPRhpRWJlfzM6i/dI7n4Cf8HXGkfs1fBHwx4D8K/s1W+meHvCmmw6dZQQ+LjGoSNQC5As+XdsszdWZiSSSTX5nfHP9pQ/Gb9u3Uvi14B8HSfD+41bxPbeItL0PTpmu/7PvRLFIRCyxpnfcK0gVUGDLtAr9m/2Pf8Ag6Y+Ao/Z40Sz+L/hvxHovj/RrCO01H+y/DqajZ6vLGgXz4XUjYZMbikgXaSQGYAGuK/Zd/4ORfin+2N/wUa8JeAPhz8FfBT+BvEmvxWsFtPaytrtrpqsPPvpZ45PJiaOMNKcRlFwE3MSGOkOaDk1Tt31JdnZcxU/4PH7w3Vl+zk8sbQy3EeuyNG3VCVsCVP0JxXqf/Bq/wD8E/vhz/wxjJ8ZNb8M6Nr/AI38Wa1fWdvfajaR3R0uytZBAsMAdSIy7rI7suGbcoJwoFeX/wDB5rbkv+zyV/hOv8f+AFfX/wDwa2hv+HQHgwOORrmuf+nCWspSawcbd/8AMuP8VnI/8HXVhb6F/wAEmrW0s7eC1tofGujRxQwxiOONf9IwAowAPYV81/8ABnL8EfDWsTfGj4gXemWt14p0i507RNPvZEDSWFvLFLNMsZP3DIwjDEckRqOma+nP+Ds2Lf8A8Eqo8cY8b6Mf/SivDP8AgzO+T4QfHvOc/wDCQ6T/AOkctKLf1R+v+Q3/ABUfL/8AwdtfDfQ/AH/BSHwtqeladbWN54v8FW+o6s8KBPttxHeXMAmbHVzGiKW6kIuelfrf/wAECPgl4W8F/wDBIX4Spp+i6ei+NdCGr66WgVjq1xcu5lafI/eDaQgDZARQvQV+WP8AweERCf8Ab++GJPH/ABb9P/TldV+vf/BDeMRf8Ejf2fl9PB9n/NqVdv6rAIW9oz+cHwz4RsPgb/wW803QfDsQ07TPDHxxi0/TYYzgW0EWvCONF9lQBR7Cv05/4PNmJ+F/wA54/tzWv/Sa3r81/F0Ru/8AgvjfA9vj8fw/4qEV+ln/AAeX4Hwr+AeR/wAxzWcf+A1vXVP+NT9DNfBI96/4NPY9v/BJqMgkH/hMtaOfT54q/Fr/AIKPAT/8FyfiaHyAvxciA5/6frav2m/4NPn3/wDBJuMY/wCZy1oY/wCBxV+LH/BYnS9U+DH/AAWg+MN/qNhIk9n46i8R28MmUF1A5guoSD/ddQBke/pWeG/3ipbzHUfuRZ/W1GOvU8nqfen18bf8E1v+C3vwg/4Ke+OdX8K+BrLxlpPiXQtITWr2z1rTo4U8ppVicRyxyOr7JHQHO3IYEZ5x9kZyOK8qUHF2krM6U09j+dj/AIPCRv8A29/hjzjPw/Uf+VK6rxX9kf8A4NofjR+3J+zR4S+KvhfxF8KbTQvGVs93Zwatc3SXkarLJERIEtnUHdGejHjFeyf8Hh7lP2/PhgB0Hw+U4/7iV1XQ/wDBNT/g5s8F/sK/sP8Aw++E2qfCrxn4gv8AwXYy2k2o2ep2cUF0XuZZtyq53AYkA59DXsQlVWHh7JanJJRdR8x1f/BPH/g1t+NX7Lf7anwy+I/iXxp8MLfRvAuuwa3cpos15Le3SwknyIw0EagSfdYs2ArNw3Q/Q3/B3qw/4dxeC84H/FwbP/0gvq4BP+Dyn4bLcx/aPgp8Q0ttwM0keq2EjRpn5mC5G4gZOMjPTNdT/wAHZPii08ff8Etvhprmmu8mn6v4302/tmdSjNFLpl66EjsdrDjtXPH2rrwlVRp7qg+U4/8A4M1FH/Cifjpjj/ip9O/H/QTX7RV+Lv8AwZpOD8CPjoP+pn07/wBITX7QsMiufGfxpf10NKPwI5z4i/GHwl8JLSGfxX4o8O+GYLgkRSatqUFkkhGMhTKyg4yOnrX5yf8ABfP/AII0/Eb/AIKu+Jfhl4h+HXi3wlbWvhOxvLa40/XLmdLWYXDxSJcwvFHIpbCbTlRlSpBIyK+ef+DuP9gjxd421Hwf8ftCsrrXfDfhfSG8PeJLdIzP/YkfnvNDe7OdsLGV45WAwpWItwSR49/wSX/4OeW/Y4/Z/wBH+F/xZ8H674v0HwtALTQda0W4iN/BaDPl200UzKsixghUkVwQiqpU43VrRoTUFWpO77ETmr8sjy34z/8ABq78efgT8K/E/jjX/EvwYh0PwjpV1rN/JHqd15iw28TSvtzagFtqkAZGSRzXmX/Bu9oFz4r/AOCxHwUWzR82d3f6hNj/AJZxR6ZdF8/99KPxr3z/AILA/wDByTqP7fnwWv8A4X/DnwrqXgfwJrBX+3b7VbmN9T1eFGDC32xExwQFgpf52ZwoXKqWDfUf/Bqx/wAErde+EEWr/tEePtJn0m+8T6adK8H2F5EY7hbCRlknv2RhuQTFI0jzgmNXbGJFz1zq1I0ZOtu9jKMYuaUdkftKgwgHtS0UV4x2BRRRQAda+fP23/8Aglv8EP8Agonc6Bc/FnwYviK+8MLLHpt3DqNzYXFvHKVMke+CRCyEqp2tkAjIxzX0HRTjJp3Qmr7nE/s6/s7+Dv2UPgzoPw/8AaLB4e8JeGoDb6fYRSPIIlLs7Eu5LuzOzMzMSSWJJrZ+JXwy8PfGPwNqfhnxXoml+IvD2swm3vtO1G2S5truM/wujggjofYgEYNbtFF3e4z86vG//BrR+yH4v8TS6jbeE/Ffh+KV95sdK8UXcVovsqOXKj2VhjtX1B+xf/wTU+Cn/BPzRbq1+FPgTS/DdzqKCO+1Is93qV+oOQstzMzSsuRnZuCg8ha91oq5VpyVpN2JUIrVI8O/bY/4Jx/B7/goZoehWHxZ8Jr4lj8NTy3GmSpfXFlPZtKqrIFkgdGKuFXKkkEopxkV2v7NX7Mvgf8AZC+DOj/D/wCHmgweHPCmhK4tLKOWSUhpHaSR2kkZnd3dmYszEkmu8oqeaVuW+g7K9zzf9q39kj4f/ttfBu+8A/Evw/F4k8L38sVw9s08tu8c0Tbo5Y5ImV0dT0KkcEg5BIrA/Yt/4J9/CX/gnz4I1Tw/8KPCkfhmw1u8F/qDNeT3k95MECKzyzO7kKgwq52jnAyST7PRRzyty30Cyvc+c/21f+CUXwJ/4KEeJtF1r4q+Cv8AhINY8P2r2Vlew6nd2E0du77zEzQSJvTflgGztJbGMmvafhN8JfDvwL+GeheDvCWl2+h+GvDVlFp2mWFvny7SCNQqICSScAdSSSckkk10dFDnJrlb0Cyvc+Urn/giT+zPd/tWN8aJPhrbN4+bWx4jN1/ad59mOohxJ9p+zeb5O/zAJMbNu/5sZr0H9tf/AIJ4/CP/AIKGeDdJ0L4s+FE8TWWg3jX2nMt7PZz2crJscpLC6Phl4ZSSDgZGQCPbKKftJXTvsHKjzf8AZU/ZJ+H/AOxR8GtP8AfDTw9D4b8LabJLPHapPJO7yytvkleSRmd3ZurMx6AcAAV5v+3H/wAEmvgR/wAFELuyv/id4Ji1PXdNg+y2us2N3Np+oxQ5LeUZoWUvGCSQr7gpJIAya+kKKSnJPmT1BpWsfMX7BP8AwSD+Bn/BNzX9Z1n4X+Gr+x13X7VbG81PUdWuNQuXt1cSCFTIxCJvAYhQMlVyTgV9OgYFFFEpOTvJgkloj52/ba/4JT/An/gobrmh6r8V/BCeIdW8OwPa2F7DqN1YXEUDtuaIvBIhdN3zBWzgkkYyc+HN/wAGyv7Gzrj/AIVhqI+nivVR/wC3FffVFVGrOKsm7CcIvVo+CdO/4Nm/2NdPvIpT8LLu4WNw5in8UapJHJg52spuMMp6EHqK+nf2p/2HPhf+2f8ABCL4dfETwrba34RtZoLi1so5pbQ2UsClYnhkhZXjKqSvykDaxByDivWaKUqs2029gUUuh4z+xX/wT++E/wDwT28B6l4c+E/hZPDOm6ze/wBoX5a8nvJ7ybYEVnlmd3IVAFVc4AzgcnPs1FFS227spIh1HToNWspba5ijnt50aOWKRQySKwwVYHgggkEHgg18K/H/AP4Nt/2S/j74juNWb4fXXg6+vJGluD4V1WfSoJWJyT9nUtCv/AEUV94UU4zlH4XYTinufEf7MP8Awbxfsp/sr+K7bXtL+HZ8Ta5YyCW1vPFOozax9mcdGSGU+SGB5DeXkEcEV9tqgRcAYFLRRKcpO8ncEktgoooqRn//2Q==" alt="TERMIT ЕГЭ" onerror="this.src='./avatar.jpg?v=3';" />
                     <span style="display:none; font-weight:900; font-size:22px; color:#38bdf8;">T</span>
                 </div>
                 <div class="brand-title">
                     <h1>TERMIT ЕГЭ</h1>
-                    <p>Профильная математика · ФИПИ 2026</p>
-                    <div class="mobile-sub-stats"><strong id="headerScoreValMob" style="color:#f3f4f6;">78</strong> б. · <span id="solvedCountMob">0</span> решено</div>
+                    <p>Профильная математика</p>
                 </div>
             </div>
             <div class="header-actions">
-                <div class="header-metrics-inline">
-                    <span>Прогноз: <strong id="headerScoreVal">78</strong> б.</span>
-                    <span style="color:#374151;">|</span>
-                    <span>Решено: <strong id="solvedCount">0</strong></span>
-                </div>
-                <div class="pill-badge tg-user-pill" id="tgUserPill">
-                    <span id="tgUserName">Ученик</span>
-                </div>
-                <button type="button" class="btn" id="btnOpenFormulaModal">
+                <button type="button" class="btn" id="btnOpenFormulaModal" title="Формулы ФИПИ">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                    <span>Формулы</span>
+                    <span class="header-btn-label">Формулы</span>
                 </button>
-                <button type="button" class="btn" id="btnOpenCalc">
+                <button type="button" class="btn" id="btnOpenCalc" title="Калькулятор">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
-                    <span>Калькулятор</span>
+                    <span class="header-btn-label">Калькулятор</span>
                 </button>
                 <button type="button" class="icon-btn" id="btnToggleTheme" onclick="toggleAppTheme()" title="Сменить тему (Светлая / Тёмная)">
                     <span id="themeIcon" style="font-size: 15px; line-height: 1;">🌙</span>
@@ -2357,17 +2362,22 @@
 
         <!-- TAB 1: DASHBOARD -->
         <section id="dashboard" class="section active">
-            <!-- COMPACT SUBSCRIPTION & REFERRAL BAR -->
-            <div class="card glass" style="padding: 10px 16px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
-                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                    <span class="tag tag-part2" id="subStatusBadge">Базовый</span>
-                    <span id="subStatusDesc" style="font-size: 12.5px; color: var(--text-sub);">
-                        3 друга = <strong>+5 дней PRO</strong>
-                    </span>
+            <!-- COMPACT PROFILE, SUBSCRIPTION & STREAK BAR -->
+            <div class="card glass" style="padding: 14px 16px; margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <strong id="dashUserName" style="font-size: 15px; color: var(--text-main);">Ученик</strong>
+                        <span class="tag tag-part2" id="subStatusBadge">Базовый</span>
+                    </div>
+                    <button type="button" class="btn btn-telegram" onclick="shareReferralInvite()" style="padding: 6px 12px; font-size: 12.5px;">
+                        🎁 Пригласить (3 = +5 дн.)
+                    </button>
                 </div>
-                <button type="button" class="btn btn-telegram" onclick="shareReferralInvite()" style="padding: 6px 12px; font-size: 12.5px;">
-                    🎁 Пригласить (3 = +5 дн.)
-                </button>
+                <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--text-sub);">
+                    <span>Решено: <strong id="dashSolvedTotal" style="font-family: 'JetBrains Mono'; color: var(--text-main);">0</strong></span>
+                    <span>Серия: <strong id="streakBadge" style="font-family: 'JetBrains Mono'; color: var(--text-main);">🔥 0 дн.</strong></span>
+                    <span id="subStatusDesc" style="color: var(--text-muted);">3 друга = <strong>+5 дней PRO</strong></span>
+                </div>
             </div>
 
             <!-- WEEKLY LEADERBOARD -->
@@ -2381,15 +2391,11 @@
                 </div>
             </div>
 
-            <!-- DAILY STREAK & WEAK SPOTS -->
+            <!-- TODAY'S GOAL & WEAK SPOTS -->
             <div class="card glass" style="margin-bottom: 16px;">
                 <div class="card-header">
-                    <span class="card-title">Ритм дня и слабые места</span>
-                    <span class="tag" id="streakBadge">🔥 0 дн.</span>
-                </div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:13.5px;">
-                    <span style="color:var(--text-sub);">Цель сегодня:</span>
-                    <strong id="dailyGoalText" style="font-family:'JetBrains Mono'; color:var(--text-main);">0 / 5 задач</strong>
+                    <span class="card-title">Цель на сегодня</span>
+                    <strong id="dailyGoalText" style="font-family:'JetBrains Mono'; font-size:13px; color:var(--text-main);">0 / 5 задач</strong>
                 </div>
                 <div class="progress-track" style="margin: 6px 0 14px;">
                     <div class="progress-fill" id="dailyGoalFill" style="width: 0%;"></div>
@@ -2399,76 +2405,16 @@
                 </button>
             </div>
 
-            <div class="grid-2">
-                <!-- PREDICTED SCORE WIDGET -->
-                <div class="card glass">
-                    <div class="card-header">
-                        <span class="card-title">Прогнозируемый балл</span>
-                        <span class="tag" id="dashScoreStatus">Джентльмен</span>
-                    </div>
-                    <div class="big-metric-box">
-                        <div class="big-metric" id="dashScore">78</div>
-                        <div class="big-metric-sub">/ 100 баллов</div>
-                    </div>
-                    <p style="font-size: 13.5px; color: var(--text-sub); line-height: 1.5;" id="dashAdviceText">
-                        Джентльменский набор: Часть 1 (12 перв. = 66) + №13, №15, №16 (+6 перв.) → <strong>78 баллов</strong>.
-                    </p>
-                    <div class="progress-track">
-                        <div class="progress-fill" id="goalProgress" style="width: 78%;"></div>
-                    </div>
-                    <div class="score-breakdown-grid">
-                        <div class="score-breakdown-item">
-                            <div class="label">Часть 1 (№1–12)</div>
-                            <div class="val" id="bdPart1">12 / 12</div>
-                        </div>
-                        <div class="score-breakdown-item">
-                            <div class="label">Джентльмен (13,15,16)</div>
-                            <div class="val" id="bdGentleman">6 / 6</div>
-                        </div>
-                        <div class="score-breakdown-item">
-                            <div class="label">80+ (14,17,18,19)</div>
-                            <div class="val" id="bdAdvanced">0 / 14</div>
-                        </div>
-                    </div>
-                    <button type="button" class="btn btn-telegram" onclick="shareScoreToTelegram()" style="margin-top: 14px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.94-1.28 4.91-2.12 5.91-2.54 2.81-1.17 3.4-.1.37 1.62z"/></svg>
-                        <span>Поделиться прогнозом в Telegram</span>
-                    </button>
-                </div>
-
-                <!-- SPEED & FIPI STATS -->
-                <div class="card glass">
-                    <div class="card-header">
-                        <span class="card-title">Подготовка и база ФИПИ</span>
-                        <span class="tag tag-part2">Режим скорости</span>
-                    </div>
-                    <p style="font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 14px;">
-                        Официальных прототипов в базе: <strong style="color: var(--text-main); font-family: JetBrains Mono;" id="totalTasksCount">265</strong><br>
-                        Точность решения (Part 1): <strong style="color: #10b981; font-family: JetBrains Mono;" id="accuracyStat">100%</strong><br>
-                        Средний темп Спринта: <strong style="color: var(--text-main); font-family: JetBrains Mono;" id="sprintAvgPace">—</strong><br>
-                        Карточек на повторение SRS: <strong style="color: var(--text-main); font-family: JetBrains Mono;" id="srsDueCount">0</strong>
-                    </p>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button type="button" class="btn btn-sprint" onclick="startSprintSession()" style="flex:1;">
-                            Начать спринт (30 мин)
-                        </button>
-                        <button type="button" class="btn btn-primary" onclick="switchTab('tasks')" style="flex:1;">
-                            Перейти к заданиям 1–19
-                        </button>
-                    </div>
-                </div>
-            </div>
-
             <!-- HEATMAP SECTION -->
             <div class="card glass">
                 <div class="card-header">
                     <div>
-                        <span class="card-title">Готовность по заданиям №1–19</span>
+                        <span class="card-title">Задания №1–19</span>
                         <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
-                            Нажмите на любую плитку для мгновенного перехода к тренировке темы:
+                            Нажмите на любой номер, чтобы начать тренировку:
                         </p>
                     </div>
-                    <div style="display: flex; gap: 8px;">
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <span class="pill-badge"><span class="status-dot dot-good"></span> ≥80%</span>
                         <span class="pill-badge"><span class="status-dot dot-warn"></span> 50–79%</span>
                         <span class="pill-badge"><span class="status-dot dot-bad"></span> &lt;50%</span>
@@ -3510,10 +3456,14 @@
             // ==================== DASHBOARD & HEATMAP ====================
             function updateDashboard() {
                 const srsCount = Object.keys(state.srsQueue).length;
-                document.getElementById('solvedCount').textContent = state.solvedIds.length;
+                const solvedEl = document.getElementById('solvedCount');
+                if (solvedEl) solvedEl.textContent = state.solvedIds.length;
                 const solvedMob = document.getElementById('solvedCountMob');
                 if (solvedMob) solvedMob.textContent = state.solvedIds.length;
-                document.getElementById('srsDueCount').textContent = srsCount;
+                const dashSolvedEl = document.getElementById('dashSolvedTotal');
+                if (dashSolvedEl) dashSolvedEl.textContent = state.solvedIds.length;
+                const srsDueEl = document.getElementById('srsDueCount');
+                if (srsDueEl) srsDueEl.textContent = srsCount;
                 
                 const srsBadge = document.getElementById('navSrsBadge');
                 if (srsBadge) {
@@ -5880,6 +5830,8 @@
             if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
                 const u = tg.initDataUnsafe.user;
                 const name = u.first_name || u.username || 'Ученик';
+                const dashUserName = document.getElementById('dashUserName');
+                if (dashUserName) dashUserName.textContent = name;
                 const userPill = document.getElementById('tgUserPill');
                 const userNameEl = document.getElementById('tgUserName');
                 if (userPill && userNameEl) {

@@ -2246,6 +2246,31 @@
             <div id="imgZoomBody"></div>
         </div>
     </div>
+    <div id="proModal" class="img-zoom-overlay" onclick="if(event.target===this) closeProModal()">
+        <div class="img-zoom-content" style="max-width:440px; width:92vw; text-align:left; padding:22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span class="tag tag-solved" style="font-size:12px;">💎 TERMIT ЕГЭ PRO</span>
+                <button type="button" class="btn" onclick="closeProModal()" style="padding:4px 10px;">✕</button>
+            </div>
+            <h3 style="font-size:18px; font-weight:800; color:var(--text-main); margin-bottom:8px;">Откройте полный доступ к ЕГЭ</h3>
+            <p id="proModalReason" style="font-size:13.5px; color:var(--text-sub); line-height:1.5; margin-bottom:14px;">
+                На базовом уровне доступны 3 фиксированные задачи каждого типа, 1 пробник и 1 Спринт.
+            </p>
+            <div class="glass-inner" style="padding:12px 14px; border-radius:var(--radius-md); margin-bottom:16px; font-size:13px; line-height:1.6;">
+                • Все <strong>1003 задания ФИПИ</strong> (№1–19) с простыми разборами<br>
+                • Все <strong>варианты КИМ</strong> и случайная генерация<br>
+                • <strong>Безлимитный Спринт 1–12</strong> и облачный прогресс
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <button type="button" class="btn btn-primary" onclick="openBotForPro()" style="width:100%; justify-content:center; padding:11px;">
+                    💳 Активировать PRO в боте
+                </button>
+                <button type="button" class="btn btn-telegram" onclick="shareReferralInvite()" style="width:100%; justify-content:center; padding:10px;">
+                    🎁 Пригласить 3 друзей (+5 дней PRO)
+                </button>
+            </div>
+        </div>
+    </div>
 
     <div class="container">
         <!-- HEADER -->
@@ -3681,6 +3706,38 @@
             });
 
             let myReferralLink = 'https://t.me/Terrmitege_bot';
+            let userHasPro = false;
+            let freeSprintsUsed = 0;
+
+            const FREE_TASK_IDS = new Set();
+            for (let num = 1; num <= 19; num++) {
+                const sortedForNum = FIPI_TASKS.filter(t => t.num === num).sort((a, b) => a.id - b.id);
+                sortedForNum.slice(0, 3).forEach(t => FREE_TASK_IDS.add(t.id));
+            }
+
+            window.openProModal = function(reason = '') {
+                const modal = document.getElementById('proModal');
+                const rEl = document.getElementById('proModalReason');
+                if (rEl) {
+                    rEl.textContent = reason || 'На базовом уровне доступны 3 фиксированные задачи каждого типа, 1 пробник (Вариант №1) и 1 Спринт.';
+                }
+                if (modal) modal.classList.add('open');
+                triggerHaptic('medium');
+            };
+
+            window.closeProModal = function() {
+                const modal = document.getElementById('proModal');
+                if (modal) modal.classList.remove('open');
+            };
+
+            window.openBotForPro = function() {
+                const botUrl = 'https://t.me/Terrmitege_bot';
+                if (tg && tg.openTelegramLink) tg.openTelegramLink(botUrl);
+                else window.open(botUrl, '_blank');
+                if (tg && tg.close) {
+                    try { tg.close(); } catch(e) {}
+                }
+            };
 
             window.shareReferralInvite = function() {
                 triggerHaptic('medium');
@@ -3933,6 +3990,24 @@
             }
 
             function createTaskHTML(t) {
+                const isLocked = !userHasPro && !FREE_TASK_IDS.has(t.id);
+                if (isLocked) {
+                    const plainPreview = String(t.text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 95);
+                    return `
+                        <div class="task-card glass" id="taskCard-${t.id}" style="opacity: 0.92;">
+                            <div class="task-meta">
+                                <span class="tag ${t.part === 2 ? 'tag-part2' : ''}">№${t.num} · ${t.topic}</span>
+                                <span class="tag" style="background: rgba(245,158,11,0.16); color: #f59e0b; border-color: rgba(245,158,11,0.35);">🔒 PRO</span>
+                            </div>
+                            <div class="task-text" style="filter: blur(0.4px); color: var(--text-muted); margin-bottom: 12px;">
+                                ${escapeHTML(plainPreview)}...
+                            </div>
+                            <button type="button" class="btn btn-primary" onclick="openProModal('В базовом доступе открыты 3 фиксированные задачи каждого типа. Оформите PRO, чтобы открыть все 1003 задания ФИПИ.')" style="width: 100%; justify-content: center;">
+                                💎 Открыть задание в PRO
+                            </button>
+                        </div>
+                    `;
+                }
                 const isSolved = state.solvedIds.includes(t.id);
                 const figSVG = FIGURES[t.id] || '';
                 
@@ -4379,20 +4454,44 @@
                 }
             };
 
-            window.startSprintSession = function() {
+            window.startSprintSession = async function() {
                 playClickSound();
+                if (!userHasPro) {
+                    if (freeSprintsUsed >= 1) {
+                        openProModal('Вы уже использовали 1 бесплатный Спринт на базовом уровне. Оформите PRO для безлимитных тренировок!');
+                        return;
+                    }
+                    if (tg && tg.initData) {
+                        try {
+                            const resp = await fetch('https://termit-ege-bot.termit-ege-2026.workers.dev/api/sprint/start', {
+                                method: 'POST',
+                                headers: { 'X-Tg-Init-Data': tg.initData }
+                            });
+                            const data = await resp.json();
+                            if (!data || !data.allowed) {
+                                freeSprintsUsed = 1;
+                                openProModal('Бесплатный Спринт уже использован. Оформите PRO для безлимитных тренировок!');
+                                return;
+                            }
+                            userHasPro = Boolean(data.pro);
+                            freeSprintsUsed = Number(data.free_sprints_used || 1);
+                        } catch(e) {}
+                    } else {
+                        freeSprintsUsed = 1;
+                    }
+                }
                 switchTab('sprint');
 
                 const timeSel = document.querySelector('input[name="sprintTimeSelect"]:checked');
                 sprintGlobalDuration = timeSel ? parseInt(timeSel.value, 10) : 1800;
                 sprintTimeRemaining = sprintGlobalDuration;
 
-                // Pick 1 task for each number 1..12
+                // Pick 1 task for each number 1..12 (deterministic fixed set for free tier)
                 sprintTasks = [];
                 for (let num = 1; num <= 12; num++) {
-                    const pool = FIPI_TASKS.filter(t => t.num === num);
+                    const pool = FIPI_TASKS.filter(t => t.num === num).sort((a, b) => a.id - b.id);
                     if (pool.length > 0) {
-                        const picked = pool[Math.floor(Math.random() * pool.length)];
+                        const picked = userHasPro ? pool[Math.floor(Math.random() * pool.length)] : pool[0];
                         sprintTasks.push(picked);
                     }
                 }
@@ -4714,25 +4813,31 @@
                 if (!grid) return;
                 const bestScores = (state && state.variantBestScores) ? state.variantBestScores : {};
                 grid.innerHTML = CURATED_VARIANTS.map(v => {
+                    const isLocked = !userHasPro && v.id !== 'v1';
                     const isActive = (activeVariantId === v.id);
                     const rec = bestScores[v.id];
-                    const scoreStr = rec ? `✓ Лучший: ${rec.testScore} б.` : v.desc;
+                    const scoreStr = isLocked ? '🔒 PRO' : (rec ? `✓ Лучший: ${rec.testScore} б.` : v.desc);
                     return `
-                        <button type="button" class="variant-preset-chip ${isActive ? 'active' : ''}" onclick="buildFullVariant('${v.id}')">
+                        <button type="button" class="variant-preset-chip ${isActive ? 'active' : ''}" onclick="buildFullVariant('${v.id}')" style="${isLocked ? 'opacity:0.7;' : ''}">
                             <span>${v.name}</span>
-                            <span class="variant-preset-sub" style="${rec ? 'color:#34d399;' : ''}">${scoreStr}</span>
+                            <span class="variant-preset-sub" style="${rec && !isLocked ? 'color:#34d399;' : ''}">${scoreStr}</span>
                         </button>
                     `;
                 }).join('') + `
-                    <button type="button" class="variant-preset-chip ${activeVariantId === 'random' ? 'active' : ''}" onclick="buildFullVariant('random')">
+                    <button type="button" class="variant-preset-chip ${activeVariantId === 'random' ? 'active' : ''}" onclick="buildFullVariant('random')" style="${!userHasPro ? 'opacity:0.7;' : ''}">
                         <span>Случайный КИМ</span>
-                        <span class="variant-preset-sub">Из всех ${FIPI_TASKS.length} задач</span>
+                        <span class="variant-preset-sub">${!userHasPro ? '🔒 PRO' : `Из всех ${FIPI_TASKS.length} задач`}</span>
                     </button>
                 `;
             }
 
             window.buildFullVariant = function(presetId = 'random') {
-                activeVariantId = presetId || 'random';
+                const targetPreset = presetId || 'random';
+                if (!userHasPro && targetPreset !== 'v1') {
+                    openProModal('На базовом уровне доступен только фиксированный Вариант №1. Остальные варианты и случайная генерация открываются в PRO!');
+                    return;
+                }
+                activeVariantId = targetPreset;
                 currentVariantTasks = [];
                 variantAnswers = {};
                 variantPart2Answers = {};
@@ -5845,6 +5950,8 @@
                         if (res && res.ok) {
                             if (res.subscription) {
                                 const sub = res.subscription;
+                                userHasPro = Boolean(sub.active);
+                                freeSprintsUsed = Number(sub.free_sprints_used || 0);
                                 if (sub.ref_link) myReferralLink = sub.ref_link;
                                 const badge = document.getElementById('subStatusBadge');
                                 const desc = document.getElementById('subStatusDesc');
@@ -5857,6 +5964,8 @@
                                     const mod = cnt % 3;
                                     desc.innerHTML = `Приглашено друзей: <strong>${cnt}</strong> • До <strong>+5 дней PRO</strong>: <strong>${mod}/3</strong> (осталось ${3 - mod})`;
                                 }
+                                try { renderTasks(); } catch(e) {}
+                                try { renderVariantPresets(); } catch(e) {}
                             }
                             if (res.state) {
                                 const hadNew = mergeCloudState(res.state);

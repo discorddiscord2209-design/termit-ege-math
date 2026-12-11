@@ -2408,12 +2408,7 @@
             <!-- HEATMAP SECTION -->
             <div class="card glass">
                 <div class="card-header">
-                    <div>
-                        <span class="card-title">Задания №1–19</span>
-                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
-                            Нажмите на любой номер, чтобы начать тренировку:
-                        </p>
-                    </div>
+                    <span class="card-title">Задания №1–19</span>
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                         <span class="pill-badge"><span class="status-dot dot-good"></span> ≥80%</span>
                         <span class="pill-badge"><span class="status-dot dot-warn"></span> 50–79%</span>
@@ -2449,25 +2444,19 @@
         <section id="sprint" class="section">
             <div id="sprintStartBox" class="card glass">
                 <div class="card-header">
-                    <div>
-                        <span class="card-title">Спринт первой части (№1–12)</span>
-                        <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 4px;">
-                            Решите 12 прототипов первой части на скорость без арифметических ошибок.
-                        </p>
-                    </div>
+                    <span class="card-title">Спринт первой части (№1–12)</span>
                 </div>
 
                 <div class="glass-inner sprint-modes-wrapper">
-                    <h4 class="sprint-modes-heading">Регламент времени:</h4>
                     <div class="sprint-modes-grid">
                         <label class="sprint-mode-card selected" onclick="selectSprintMode(this)">
                             <input type="radio" name="sprintTimeSelect" value="1800" checked>
                             <div class="sprint-mode-body">
                                 <div class="sprint-mode-top">
                                     <span class="sprint-mode-time">30 минут</span>
-                                    <span class="sprint-mode-badge-rec">Рекомендуемый</span>
+                                    <span class="sprint-mode-badge-rec">Стандарт</span>
                                 </div>
-                                <div class="sprint-mode-sub">Темп: ~2.5 мин / задача • Баланс точности и скорости</div>
+                                <div class="sprint-mode-sub">~2.5 мин / задача</div>
                             </div>
                         </label>
                         <label class="sprint-mode-card" onclick="selectSprintMode(this)">
@@ -2477,7 +2466,7 @@
                                     <span class="sprint-mode-time">25 минут</span>
                                     <span class="sprint-mode-badge-hard">Хардкор</span>
                                 </div>
-                                <div class="sprint-mode-sub">Темп: ~2 мин / задача • Для претендентов на 80+</div>
+                                <div class="sprint-mode-sub">~2 мин / задача</div>
                             </div>
                         </label>
                     </div>
@@ -2527,9 +2516,7 @@
                 <div class="card-header">
                     <div>
                         <span class="card-title">Полный вариант КИМ ЕГЭ 2026</span>
-                        <p id="activeVariantSubtitle" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">
-                            Выберите официальный вариант или соберите случайный из 265 прототипов ФИПИ.
-                        </p>
+                        <p id="activeVariantSubtitle" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;"></p>
                     </div>
                     <div id="variantTimerDisplay" style="font-size: 22px; font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--text-main); background: var(--bg-inset); padding: 6px 12px; border-radius: var(--radius-md); border: 1px solid #1e2430;">
                         03:55:00
@@ -2554,12 +2541,7 @@
         <section id="srs" class="section">
             <div class="card glass">
                 <div class="card-header">
-                    <div>
-                        <span class="card-title">Интервальное повторение ошибок (SRS)</span>
-                        <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 4px;">
-                            Интервалы 1 → 3 → 7 дней. Если вы ошиблись, система предложит эту задачу и её клон.
-                        </p>
-                    </div>
+                    <span class="card-title">Повторение ошибок</span>
                 </div>
                 <div id="srsList"></div>
             </div>
@@ -2570,12 +2552,7 @@
             <!-- PREDICTED SCORE & GOAL -->
             <div class="card glass" style="margin-bottom: 16px;">
                 <div class="card-header">
-                    <div>
-                        <span class="card-title">Прогноз и цель балла</span>
-                        <p id="dashAdviceText" style="font-size: 13.5px; color: var(--text-muted); margin-top: 4px;">
-                            Решайте задания, чтобы система рассчитала ваш текущий прогноз на ЕГЭ.
-                        </p>
-                    </div>
+                    <span class="card-title">Прогноз и цель балла</span>
                     <span class="badge" id="dashScoreStatus" style="font-size: 12px; padding: 5px 10px;">Базовый уровень</span>
                 </div>
 
@@ -2606,12 +2583,7 @@
 
             <div class="card glass">
                 <div class="card-header">
-                    <div>
-                        <span class="card-title">Шкала перевода баллов 2026</span>
-                        <p style="font-size: 13.5px; color: var(--text-muted); margin-top: 4px;">
-                            Первичный балл (0–32) → Тестовый балл (0–100).
-                        </p>
-                    </div>
+                    <span class="card-title">Шкала перевода баллов 2026</span>
                 </div>
 
                 <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
@@ -2625,7 +2597,6 @@
                 <div id="converterGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 20px;"></div>
 
                 <div class="card glass-inner" style="padding: 18px; text-align: center;">
-                    <div style="font-size: 14px; color: var(--text-muted);">Итоговый расчёт:</div>
                     <div style="font-size: 44px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--text-main); margin: 4px 0;" id="calcScoreFinal">78</div>
                     <div style="font-size: 14px; color: var(--text-sub);" id="calcRawFinal">18 первичных баллов из 32</div>
                 </div>
@@ -3534,23 +3505,23 @@
                 // Status tag & advice
                 const statusTag = document.getElementById('dashScoreStatus');
                 const adviceText = document.getElementById('dashAdviceText');
-                if (statusTag && adviceText) {
+                if (statusTag) {
                     if (pred.testScore >= 84) {
                         statusTag.textContent = 'Топ-ВУЗ (84+)';
                         statusTag.style.color = '#10b981';
-                        adviceText.innerHTML = `Великолепно! Прогноз: <strong>${pred.testScore} баллов</strong>. Отработайте пункт 19(в) и параметры №18 до совершенства.`;
+                        if (adviceText) adviceText.innerHTML = `Великолепно! Прогноз: <strong>${pred.testScore} баллов</strong>. Отработайте пункт 19(в) и параметры №18 до совершенства.`;
                     } else if (pred.testScore >= 76) {
                         statusTag.textContent = 'Джентльмен (78 б.)';
                         statusTag.style.color = '#60a5fa';
-                        adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. До заветных 80+ осталось взять +1 балл в №14(а) или №19(а)!`;
+                        if (adviceText) adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. До заветных 80+ осталось взять +1 балл в №14(а) или №19(а)!`;
                     } else if (pred.testScore >= 66) {
                         statusTag.textContent = 'Часть 1 закрыта';
                         statusTag.style.color = '#d97706';
-                        adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. Подключайте джентльменский набор: №13 (уравнения), №15 (неравенства), №16 (экономику)!`;
+                        if (adviceText) adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. Подключайте джентльменский набор: №13 (уравнения), №15 (неравенства), №16 (экономику)!`;
                     } else {
                         statusTag.textContent = 'Базовый уровень';
                         statusTag.style.color = '#ef4444';
-                        adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. Сфокусируйтесь на ликвидации ошибок в номерах 1–12 через Спринт!`;
+                        if (adviceText) adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. Сфокусируйтесь на ликвидации ошибок в номерах 1–12 через Спринт!`;
                     }
                 }
 

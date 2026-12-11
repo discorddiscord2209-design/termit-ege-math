@@ -66,6 +66,129 @@
             --radius-pill: 9999px;
         }
 
+        [data-theme="light"] {
+            --bg-deep: #f4f6fb;
+            --bg-surface: #ffffff;
+            --bg-surface-alt: #f0f4fa;
+            --bg-inset: #eef2f8;
+            --bg-elevated: rgba(255, 255, 255, 0.96);
+
+            --border-glass: #dbe2ee;
+            --border-glass-bright: #c5d0e2;
+            --border-specular: rgba(15, 23, 42, 0.06);
+
+            --text-main: #0f172a;
+            --text-sub: #334155;
+            --text-muted: #64748b;
+        }
+
+        [data-theme="light"] body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+        }
+
+        [data-theme="light"] .card,
+        [data-theme="light"] .glass {
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+        }
+
+        [data-theme="light"] .figure-box svg text {
+            fill: #0f172a;
+        }
+
+        .task-search-wrap {
+            position: relative;
+            margin-bottom: 12px;
+        }
+        .task-search-input {
+            width: 100%;
+            padding: 10px 38px 10px 14px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-glass);
+            background: var(--bg-inset);
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-family: inherit;
+        }
+        .task-search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        .task-search-clear {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 8px;
+            display: none;
+        }
+        .figure-box svg, .figure-box img {
+            cursor: zoom-in;
+        }
+        .img-zoom-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 20, 0.88);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .img-zoom-overlay.open {
+            display: flex;
+        }
+        .img-zoom-content {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass-bright);
+            border-radius: var(--radius-xl);
+            padding: 16px;
+            max-width: 96vw;
+            max-height: 88vh;
+            overflow: auto;
+            position: relative;
+            text-align: center;
+        }
+        .img-zoom-content svg {
+            width: min(86vw, 680px);
+            height: auto;
+            max-height: 75vh;
+        }
+        .img-zoom-content img {
+            max-width: 88vw;
+            max-height: 75vh;
+            border-radius: 10px;
+            background: #ffffff;
+            padding: 8px;
+        }
+        .lb-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            background: var(--bg-inset);
+            border: 1px solid var(--border-glass);
+            margin-bottom: 8px;
+            font-size: 13.5px;
+        }
+        .lb-row.me {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+        .lb-rank {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            width: 30px;
+            color: var(--accent);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -1926,6 +2049,15 @@
 
     <canvas id="confettiCanvas"></canvas>
     <div id="toastNotification" class="toast-glass"></div>
+    <div id="imgZoomModal" class="img-zoom-overlay" onclick="if(event.target===this) closeImageZoom()">
+        <div class="img-zoom-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:12px;">
+                <span style="font-size:13px; font-weight:700; color:var(--text-sub);">Увеличенный просмотр</span>
+                <button type="button" class="btn" onclick="closeImageZoom()" style="padding:4px 10px;">Закрыть ✕</button>
+            </div>
+            <div id="imgZoomBody"></div>
+        </div>
+    </div>
 
     <div class="container">
         <!-- HEADER -->
@@ -1957,6 +2089,9 @@
                 <button type="button" class="btn" id="btnOpenCalc">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
                     <span>Калькулятор</span>
+                </button>
+                <button type="button" class="icon-btn" id="btnToggleTheme" onclick="toggleAppTheme()" title="Сменить тему (Светлая / Тёмная)">
+                    <span id="themeIcon" style="font-size: 15px; line-height: 1;">🌙</span>
                 </button>
                 <button type="button" class="icon-btn" id="btnToggleSound" title="Звуковые эффекты">
                     <svg id="soundIcon" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -2086,6 +2221,50 @@
                 <div class="heatmap-grid" id="dashHeatmap"></div>
             </div>
 
+            <!-- DAILY STREAK, WEAK SPOTS & SUBSCRIPTION -->
+            <div class="grid-2" style="margin-bottom: 16px;">
+                <div class="card glass">
+                    <div class="card-header">
+                        <span class="card-title">Ритм дня и слабые места</span>
+                        <span class="tag" id="streakBadge">🔥 0 дн.</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:13.5px;">
+                        <span style="color:var(--text-sub);">Цель сегодня:</span>
+                        <strong id="dailyGoalText" style="font-family:'JetBrains Mono'; color:var(--text-main);">0 / 5 задач</strong>
+                    </div>
+                    <div class="progress-track" style="margin: 6px 0 14px;">
+                        <div class="progress-fill" id="dailyGoalFill" style="width: 0%;"></div>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="startWeakSpotsTraining()" style="width: 100%; justify-content: center;">
+                        🎯 Закрыть слабые места
+                    </button>
+                </div>
+
+                <div class="card glass">
+                    <div class="card-header">
+                        <span class="card-title">Статус доступа и бонусы</span>
+                        <span class="tag tag-part2" id="subStatusBadge">Базовый</span>
+                    </div>
+                    <p id="subStatusDesc" style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 12px;">
+                        Пригласите друга — вы оба получите <strong>+7 дней PRO</strong> автоматически.
+                    </p>
+                    <button type="button" class="btn btn-telegram" onclick="shareReferralInvite()" style="width: 100%; display:flex; align-items:center; justify-content:center; gap:8px;">
+                        🎁 Пригласить друга (+7 дн. PRO)
+                    </button>
+                </div>
+            </div>
+
+            <!-- WEEKLY LEADERBOARD -->
+            <div class="card glass" style="margin-bottom: 16px;" id="leaderboardCard">
+                <div class="card-header">
+                    <span class="card-title">🏆 Рейтинг учеников (Топ-10)</span>
+                    <button type="button" class="btn" onclick="loadLeaderboard(true)" style="padding:4px 10px; font-size:12px;">Обновить</button>
+                </div>
+                <div id="leaderboardList" style="font-size:13px; color:var(--text-muted);">
+                    Загрузка рейтинга...
+                </div>
+            </div>
+
             <!-- GENTLEMAN SET CHECKLIST -->
             <div class="card glass">
                 <div class="card-header">
@@ -2123,6 +2302,12 @@
         <!-- TAB 2: TASKS PRACTICE -->
         <section id="tasks" class="section">
             <div class="card glass" style="margin-bottom: 16px; padding: 18px;">
+                <div class="task-search-wrap">
+                    <input type="text" id="taskSearchInput" class="task-search-input"
+                        placeholder="🔍 Поиск по 1003 заданиям (например: логарифм, конус, кредит, 40B442)..."
+                        oninput="handleTaskSearchInput(this.value)" />
+                    <button type="button" id="taskSearchClear" class="task-search-clear" onclick="clearTaskSearch()" title="Очистить поиск">×</button>
+                </div>
                 <div class="num-strip" id="numStrip"></div>
                 <div class="filter-tags">
                     <button type="button" class="filter-tag-btn active" data-filter="all">Все задания</button>
@@ -2665,6 +2850,12 @@
                             triggerHaptic('light');
                             return;
                         }
+                        const imgZoom = document.getElementById('imgZoomModal');
+                        if (imgZoom && imgZoom.classList.contains('open')) {
+                            closeImageZoom();
+                            triggerHaptic('light');
+                            return;
+                        }
                         const scratchPanel = document.getElementById('scratchpadPanel');
                         if (scratchPanel && scratchPanel.classList.contains('open')) {
                             scratchPanel.classList.remove('open');
@@ -2797,6 +2988,9 @@
                 variantBestScores: {}, // { presetId: { testScore, raw, date } }
                 selectedNum: 0,
                 selectedFilter: 'all',
+                streak: { count: 0, lastDate: '' },
+                dailySolved: { date: '', count: 0 },
+                theme: 'dark',
                 converterScores: {1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,10:1,11:1,12:1, 13:2, 14:0, 15:2, 16:2, 17:0, 18:0, 19:0}
             };
 
@@ -3218,7 +3412,132 @@
 
                 // Render Heatmap
                 renderHeatmap();
+                updateStreakUI();
             }
+
+            function getTodayISO() {
+                return new Date().toISOString().slice(0, 10);
+            }
+
+            function getYesterdayISO() {
+                return new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+            }
+
+            function recordDailySolveProgress() {
+                const today = getTodayISO();
+                const yesterday = getYesterdayISO();
+                if (!state.dailySolved || state.dailySolved.date !== today) {
+                    state.dailySolved = { date: today, count: 0 };
+                }
+                state.dailySolved.count += 1;
+
+                if (!state.streak) state.streak = { count: 0, lastDate: '' };
+                if (state.streak.lastDate !== today) {
+                    if (state.streak.lastDate === yesterday) {
+                        state.streak.count = (state.streak.count || 0) + 1;
+                    } else {
+                        state.streak.count = 1;
+                    }
+                    state.streak.lastDate = today;
+                }
+            }
+
+            function updateStreakUI() {
+                const today = getTodayISO();
+                const yesterday = getYesterdayISO();
+                const badge = document.getElementById('streakBadge');
+                const goalTxt = document.getElementById('dailyGoalText');
+                const goalFill = document.getElementById('dailyGoalFill');
+                let streakCount = (state.streak && state.streak.count) ? state.streak.count : 0;
+                if (state.streak && state.streak.lastDate && state.streak.lastDate !== today && state.streak.lastDate !== yesterday) {
+                    streakCount = 0;
+                }
+                const doneToday = (state.dailySolved && state.dailySolved.date === today) ? state.dailySolved.count : 0;
+                if (badge) badge.textContent = `🔥 ${streakCount} дн.`;
+                if (goalTxt) goalTxt.textContent = `${doneToday} / 5 задач`;
+                if (goalFill) goalFill.style.width = `${Math.min(100, Math.round((doneToday / 5) * 100))}%`;
+            }
+
+            window.toggleAppTheme = function() {
+                const cur = state.theme === 'light' ? 'light' : 'dark';
+                state.theme = cur === 'light' ? 'dark' : 'light';
+                applyAppTheme();
+                saveState();
+                playClickSound();
+            };
+
+            function applyAppTheme() {
+                const isLight = state.theme === 'light';
+                document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+                const icon = document.getElementById('themeIcon');
+                if (icon) icon.textContent = isLight ? '☀️' : '🌙';
+            }
+
+            window.openImageZoom = function(el) {
+                const modal = document.getElementById('imgZoomModal');
+                const body = document.getElementById('imgZoomBody');
+                if (!modal || !body || !el) return;
+                body.innerHTML = el.outerHTML;
+                modal.classList.add('open');
+                triggerHaptic('light');
+            };
+
+            window.closeImageZoom = function() {
+                const modal = document.getElementById('imgZoomModal');
+                if (modal) modal.classList.remove('open');
+            };
+
+            document.addEventListener('click', (e) => {
+                const figTarget = e.target.closest('.figure-box svg, .figure-box img');
+                if (figTarget && !e.target.closest('.img-zoom-overlay')) {
+                    openImageZoom(figTarget);
+                }
+            });
+
+            let myReferralLink = 'https://t.me/Terrmitege_bot';
+
+            window.shareReferralInvite = function() {
+                triggerHaptic('medium');
+                const txt = 'Готовься к профильному ЕГЭ по математике в TERMIT ЕГЭ — 1003 задания ФИПИ! Заходи по моей ссылке и получи +7 дней PRO:';
+                const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(myReferralLink)}&text=${encodeURIComponent(txt)}`;
+                if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+                else window.open(shareUrl, '_blank');
+            };
+
+            window.loadLeaderboard = function(manual = false) {
+                const listEl = document.getElementById('leaderboardList');
+                if (!listEl) return;
+                if (manual) listEl.innerHTML = 'Обновляю рейтинг...';
+                const hdrs = (tg && tg.initData) ? { 'X-Tg-Init-Data': tg.initData } : {};
+                fetch('https://termit-ege-bot.termit-ege-2026.workers.dev/api/leaderboard', { headers: hdrs })
+                    .then(r => r.ok ? r.json() : null)
+                    .then(res => {
+                        if (!res || !res.ok || !Array.isArray(res.top) || res.top.length === 0) {
+                            listEl.innerHTML = 'Пока нет участников в рейтинге — решите первую задачу!';
+                            return;
+                        }
+                        const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
+                        let html = res.top.map(u => `
+                            <div class="lb-row ${u.is_me ? 'me' : ''}">
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <span class="lb-rank">${medals[u.rank] || ('#' + u.rank)}</span>
+                                    <strong style="color:var(--text-main);">${escapeHTML(u.name)}${u.is_me ? ' (вы)' : ''}</strong>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:10px; font-family:'JetBrains Mono'; font-size:12.5px;">
+                                    ${u.streak > 0 ? `<span style="color:#f59e0b;">🔥${u.streak}</span>` : ''}
+                                    <span style="color:var(--accent); font-weight:700;">${u.solved} зад.</span>
+                                </div>
+                            </div>
+                        `).join('');
+                        if (res.me && res.me.rank > 10) {
+                            html += `<div class="lb-row me" style="margin-top:8px;"><span class="lb-rank">#${res.me.rank}</span><strong>${escapeHTML(res.me.name)} (вы)</strong><span style="font-family:'JetBrains Mono'; color:var(--accent); font-weight:700;">${res.me.solved} зад.</span></div>`;
+                        }
+                        listEl.innerHTML = html;
+                    })
+                    .catch(() => {
+                        listEl.innerHTML = 'Не удалось загрузить рейтинг (проверьте интернет).';
+                    });
+            };
 
             function renderHeatmap() {
                 const container = document.getElementById('dashHeatmap');
@@ -3262,8 +3581,45 @@
             }
 
             let tasksVisibleLimit = 25;
+            let taskSearchQuery = '';
+            let weakSpotsNums = null;
+
+            window.handleTaskSearchInput = function(val) {
+                taskSearchQuery = String(val || '').trim().toLowerCase();
+                const clr = document.getElementById('taskSearchClear');
+                if (clr) clr.style.display = taskSearchQuery ? 'block' : 'none';
+                tasksVisibleLimit = 25;
+                renderTasks();
+            };
+
+            window.clearTaskSearch = function() {
+                const inp = document.getElementById('taskSearchInput');
+                if (inp) inp.value = '';
+                handleTaskSearchInput('');
+            };
+
+            window.startWeakSpotsTraining = function() {
+                const stats = [];
+                for (let num = 1; num <= 19; num++) {
+                    const arr = FIPI_TASKS.filter(t => t.num === num);
+                    const solved = arr.filter(t => state.solvedIds.includes(t.id)).length;
+                    const pct = arr.length > 0 ? solved / arr.length : 1;
+                    stats.push({ num, pct });
+                }
+                stats.sort((a, b) => a.pct - b.pct);
+                weakSpotsNums = stats.slice(0, 3).map(x => x.num);
+                state.selectedNum = 0;
+                state.selectedFilter = 'unsolved';
+                document.querySelectorAll('.filter-tag-btn').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-filter') === 'unsolved');
+                });
+                tasksVisibleLimit = 25;
+                switchTab('tasks');
+                showToast(`🎯 Подобраны слабые номера: №${weakSpotsNums.join(', №')}`);
+            };
 
             window.openTasksForNumber = function(num) {
+                weakSpotsNums = null;
                 state.selectedNum = num;
                 tasksVisibleLimit = 25;
                 switchTab('tasks');
@@ -3287,6 +3643,7 @@
             }
 
             window.selectTaskNumber = function(num) {
+                weakSpotsNums = null;
                 state.selectedNum = num;
                 tasksVisibleLimit = 25;
                 renderNumStrip();
@@ -3296,6 +3653,7 @@
             // Filter tags
             document.querySelectorAll('.filter-tag-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
+                    weakSpotsNums = null;
                     document.querySelectorAll('.filter-tag-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
                     state.selectedFilter = btn.getAttribute('data-filter');
@@ -3310,8 +3668,19 @@
 
                 let filtered = FIPI_TASKS.slice();
 
-                if (state.selectedNum > 0) {
+                if (weakSpotsNums && weakSpotsNums.length > 0) {
+                    filtered = filtered.filter(t => weakSpotsNums.includes(t.num));
+                } else if (state.selectedNum > 0) {
                     filtered = filtered.filter(t => t.num === state.selectedNum);
+                }
+
+                if (taskSearchQuery) {
+                    filtered = filtered.filter(t =>
+                        (t.text && t.text.toLowerCase().includes(taskSearchQuery)) ||
+                        (t.topic && t.topic.toLowerCase().includes(taskSearchQuery)) ||
+                        (t.solution && t.solution.toLowerCase().includes(taskSearchQuery)) ||
+                        String(t.id).includes(taskSearchQuery)
+                    );
                 }
 
                 if (state.selectedFilter === 'part1') {
@@ -3741,6 +4110,7 @@
                     if (!state.solvedIds.includes(id)) {
                         state.solvedIds.push(id);
                     }
+                    recordDailySolveProgress();
                     // Remove from SRS if solved
                     delete state.srsQueue[id];
                     saveState();
@@ -4069,6 +4439,10 @@
                     `;
                 });
 
+                const wrongIds = sprintTasks
+                    .filter(st => !(sprintAnswers[st.id] && sprintAnswers[st.id].isRight))
+                    .map(st => st.id);
+
                 report.innerHTML = `
                     <div class="card-header">
                         <span class="card-title">Аналитический отчёт спринта</span>
@@ -4102,7 +4476,8 @@
                         <tbody>${rows}</tbody>
                     </table>
 
-                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap;">
+                        ${wrongIds.length > 0 ? `<button type="button" class="btn btn-primary" onclick="addBatchErrorsToSRS(${JSON.stringify(wrongIds)})">📥 В Повтор все ошибки (${wrongIds.length})</button>` : ''}
                         <button type="button" class="btn btn-primary" onclick="startSprintSession()">Пройти новый Спринт</button>
                         <button type="button" class="btn" onclick="switchTab('dashboard')">Вернуться на Главную</button>
                     </div>
@@ -4428,6 +4803,7 @@
                     </tr>
                 `).join('');
 
+                const varWrongIds = taskBreakdown.filter(r => r.status !== 'correct').map(r => r.id);
                 sumBox.innerHTML = `
                     <div class="card glass" style="padding: 24px; margin-bottom: 20px;">
                         <div style="text-align: center; margin-bottom: 20px;">
@@ -4471,6 +4847,7 @@
                         </div>
                         
                         <div style="display: flex; gap: 10px; margin-top: 20px; justify-content: center; flex-wrap: wrap;">
+                            ${varWrongIds.length > 0 ? `<button type="button" class="btn btn-primary" onclick="addBatchErrorsToSRS(${JSON.stringify(varWrongIds)})">📥 В Повтор все ошибки (${varWrongIds.length})</button>` : ''}
                             <button type="button" class="btn btn-primary" onclick="buildFullVariant()">
                                 Новый случайный вариант
                             </button>
@@ -5270,7 +5647,7 @@
                 } catch(e) {}
             }
 
-            // Server-side Cloudflare D1 Auto-Restore
+            // Server-side Cloudflare D1 Auto-Restore & Subscription status
             if (tg && tg.initData) {
                 try {
                     fetch(PROGRESS_API_URL, {
@@ -5279,22 +5656,53 @@
                     })
                     .then(r => r.ok ? r.json() : null)
                     .then(res => {
-                        if (res && res.ok && res.state) {
-                            const hadNew = mergeCloudState(res.state);
-                            if (hadNew) {
-                                showToast('☁️ Прогресс восстановлен с сервера');
+                        if (res && res.ok) {
+                            if (res.subscription) {
+                                const sub = res.subscription;
+                                if (sub.ref_link) myReferralLink = sub.ref_link;
+                                const badge = document.getElementById('subStatusBadge');
+                                const desc = document.getElementById('subStatusDesc');
+                                if (badge) {
+                                    badge.textContent = sub.active ? (sub.until ? `💎 PRO до ${sub.until}` : '💎 PRO') : 'Базовый';
+                                    if (sub.active) badge.className = 'tag tag-solved';
+                                }
+                                if (desc) {
+                                    desc.innerHTML = `Приглашено друзей: <strong>${sub.referrals_count || 0}</strong>. За каждого друга — <strong>+7 дней PRO</strong> обоим!`;
+                                }
                             }
-                        } else if ((state.solvedIds || []).length > 0) {
-                            syncProgressToServer(true);
+                            if (res.state) {
+                                const hadNew = mergeCloudState(res.state);
+                                applyAppTheme();
+                                if (hadNew) {
+                                    showToast('☁️ Прогресс восстановлен с сервера');
+                                }
+                            } else if ((state.solvedIds || []).length > 0) {
+                                syncProgressToServer(true);
+                            }
                         }
                     })
                     .catch(() => {});
                 } catch(e) {}
             }
 
+            window.addBatchErrorsToSRS = function(ids) {
+                if (!Array.isArray(ids) || ids.length === 0) return;
+                const now = Date.now();
+                let added = 0;
+                ids.forEach(id => {
+                    if (!state.srsQueue[id]) added++;
+                    state.srsQueue[id] = { stage: 0, nextReview: now, errorCount: ((state.srsQueue[id] && state.srsQueue[id].errorCount) || 0) + 1 };
+                });
+                saveState();
+                playSuccessSound();
+                showToast(`📥 Добавлено в «Повтор»: ${ids.length} зад. (новых: ${added})`);
+            };
+
+            applyAppTheme();
             updateDashboard();
             renderNumStrip();
             renderVariantPresets();
+            loadLeaderboard(false);
         })();
     </script>
 </body>

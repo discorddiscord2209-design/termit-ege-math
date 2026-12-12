@@ -3167,6 +3167,9 @@
                 if (!Array.isArray(state.sprintHistory)) state.sprintHistory = [];
                 if (!state.variantBestScores || typeof state.variantBestScores !== 'object') state.variantBestScores = {};
                 if (!state.converterScores || typeof state.converterScores !== 'object') state.converterScores = Object.assign({}, DEFAULT_STATE.converterScores);
+                // Ephemeral filter UI state should always start fresh on app open
+                state.selectedNum = 0;
+                state.selectedFilter = 'all';
             } catch(e) {
                 state = Object.assign({}, DEFAULT_STATE);
             }
@@ -3427,7 +3430,13 @@
                 window.scrollTo({ top: 0, behavior: 'smooth' });
 
                 if (tabId === 'dashboard') updateDashboard();
-                if (tabId === 'tasks') { renderNumStrip(); renderTasks(); }
+                if (tabId === 'tasks') {
+                    document.querySelectorAll('.filter-tag-btn').forEach(b => {
+                        b.classList.toggle('active', b.getAttribute('data-filter') === state.selectedFilter);
+                    });
+                    renderNumStrip();
+                    renderTasks();
+                }
                 if (tabId === 'sprint') renderSprintTab();
                 if (tabId === 'variant') {
                     renderVariantPresets();
@@ -3881,7 +3890,18 @@
 
             window.openTasksForNumber = function(num) {
                 weakSpotsNums = null;
+                taskSearchQuery = '';
+                const sInp = document.getElementById('taskSearchInput');
+                if (sInp) sInp.value = '';
+                const sClr = document.getElementById('taskSearchClear');
+                if (sClr) sClr.style.display = 'none';
                 state.selectedNum = num;
+                if (['part1', 'gentleman', 'hard'].includes(state.selectedFilter)) {
+                    state.selectedFilter = 'all';
+                }
+                document.querySelectorAll('.filter-tag-btn').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-filter') === state.selectedFilter);
+                });
                 tasksVisibleLimit = 25;
                 switchTab('tasks');
             };
@@ -3901,11 +3921,30 @@
                     `;
                 }
                 strip.innerHTML = html;
+                if (state.selectedNum > 0) {
+                    const activeNumBtn = strip.querySelector('.num-btn.active');
+                    if (activeNumBtn && activeNumBtn.scrollIntoView) {
+                        requestAnimationFrame(() => activeNumBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }));
+                    }
+                }
             }
 
             window.selectTaskNumber = function(num) {
                 weakSpotsNums = null;
                 state.selectedNum = num;
+                if (num > 0) {
+                    const f = state.selectedFilter;
+                    const mismatch =
+                        (f === 'part1' && num > 12) ||
+                        (f === 'gentleman' && ![13, 15, 16].includes(num)) ||
+                        (f === 'hard' && ![14, 17, 18, 19].includes(num));
+                    if (mismatch) {
+                        state.selectedFilter = 'all';
+                        document.querySelectorAll('.filter-tag-btn').forEach(b => {
+                            b.classList.toggle('active', b.getAttribute('data-filter') === 'all');
+                        });
+                    }
+                }
                 tasksVisibleLimit = 25;
                 renderNumStrip();
                 renderTasks();
@@ -3918,10 +3957,38 @@
                     document.querySelectorAll('.filter-tag-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
                     state.selectedFilter = btn.getAttribute('data-filter');
+                    if (state.selectedNum > 0) {
+                        const f = state.selectedFilter;
+                        const mismatch =
+                            (f === 'part1' && state.selectedNum > 12) ||
+                            (f === 'gentleman' && ![13, 15, 16].includes(state.selectedNum)) ||
+                            (f === 'hard' && ![14, 17, 18, 19].includes(state.selectedNum));
+                        if (mismatch) {
+                            state.selectedNum = 0;
+                            renderNumStrip();
+                        }
+                    }
                     tasksVisibleLimit = 25;
                     renderTasks();
                 });
             });
+
+            window.resetTaskFilters = function() {
+                weakSpotsNums = null;
+                taskSearchQuery = '';
+                const sInp = document.getElementById('taskSearchInput');
+                if (sInp) sInp.value = '';
+                const sClr = document.getElementById('taskSearchClear');
+                if (sClr) sClr.style.display = 'none';
+                state.selectedNum = 0;
+                state.selectedFilter = 'all';
+                document.querySelectorAll('.filter-tag-btn').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-filter') === 'all');
+                });
+                tasksVisibleLimit = 25;
+                renderNumStrip();
+                renderTasks();
+            };
 
             function renderTasks() {
                 const list = document.getElementById('taskList');
@@ -3955,16 +4022,29 @@
                 }
 
                 if (filtered.length === 0) {
+                    const isUnsolvedOnly = state.selectedFilter === 'unsolved' && !taskSearchQuery;
                     list.innerHTML = `
-                        <div class="card" style="text-align: center; padding: 36px 20px;">
+                        <div class="card" style="text-align: center; padding: 32px 20px;">
                             <div style="display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:4px; background:var(--success-bg); border:1px solid var(--success-border); color:var(--success); margin-bottom:12px;">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                             </div>
-                            <h3 style="font-size: 16px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">Все задачи этого раздела решены</h3>
-                            <p style="color: var(--text-muted); font-size: 13px;">Выберите другой номер или сбросьте фильтр.</p>
+                            <h3 style="font-size: 16px; font-weight: 600; color: var(--text-main); margin-bottom: 6px;">${isUnsolvedOnly ? 'Все задачи этого раздела решены' : 'По этому фильтру задач нет'}</h3>
+                            <p style="color: var(--text-muted); font-size: 13.5px; margin-bottom: 14px;">${isUnsolvedOnly ? 'Выберите другой номер или посмотрите решённые задания.' : 'Нажмите ниже, чтобы сбросить фильтр и показать доступные задания.'}</p>
+                            <button type="button" class="btn btn-primary" onclick="resetTaskFilters()">Показать все задания</button>
                         </div>
                     `;
                     return;
+                }
+
+                // Always show unlocked (free) tasks at the very top, then locked PRO tasks
+                if (!userHasPro) {
+                    filtered.sort((a, b) => {
+                        const aFree = FREE_TASK_IDS.has(a.id) ? 0 : 1;
+                        const bFree = FREE_TASK_IDS.has(b.id) ? 0 : 1;
+                        if (aFree !== bFree) return aFree - bFree;
+                        if (a.num !== b.num) return a.num - b.num;
+                        return a.id - b.id;
+                    });
                 }
 
                 const visibleTasks = filtered.slice(0, tasksVisibleLimit);

@@ -790,13 +790,14 @@
             align-items: center;
             gap: 4px;
             padding: 6px;
-            border-radius: var(--radius-lg);
+            border-radius: 16px;
             background: var(--bg-card);
             border: 1px solid var(--border-strong);
             box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
             z-index: 10000;
             max-width: calc(100vw - 16px);
             overflow-x: auto;
+            overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
         }
@@ -807,11 +808,22 @@
 
         .nav-dock::-webkit-scrollbar { display: none; }
 
+        .nav-dock-wave {
+            position: absolute;
+            bottom: 0;
+            width: 82px;
+            height: 46px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .nav-dock-wave-left { left: 0; }
+        .nav-dock-wave-right { right: 0; }
+
         .nav-pill-slider {
             position: absolute;
             top: 0;
             left: 0;
-            border-radius: var(--radius-sm);
+            border-radius: 12px;
             background: var(--accent);
             transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), width 0.18s cubic-bezier(0.22, 1, 0.36, 1), height 0.18s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform, width, height;
@@ -819,14 +831,23 @@
             z-index: 1;
         }
 
+        .nav-pill-sparkle {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 15px;
+            height: 15px;
+            pointer-events: none;
+        }
+
         .nav-tab-btn {
             position: relative;
             z-index: 2;
             border: none;
             background: transparent;
-            color: var(--text-muted);
+            color: var(--text-sub);
             padding: 10px 15px;
-            border-radius: var(--radius-sm);
+            border-radius: 12px;
             font-family: inherit;
             font-size: 13.5px;
             font-weight: 500;
@@ -846,17 +867,17 @@
 
         .nav-tab-btn.active {
             color: var(--accent-contrast) !important;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .nav-tab-btn .badge-count {
-            padding: 1px 5px;
-            border-radius: var(--radius-sm);
-            background: var(--danger);
-            color: #FFFFFF;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: #FBBF24;
+            color: #0F172A;
             font-size: 10px;
             font-family: 'JetBrains Mono', monospace;
-            font-weight: 600;
+            font-weight: 700;
             display: none;
         }
 
@@ -2527,7 +2548,7 @@
                 grid-template-columns: repeat(6, minmax(0, 1fr));
                 gap: 2px;
                 padding: 6px;
-                overflow: visible;
+                overflow: hidden;
             }
             .nav-tab-btn {
                 flex-direction: column;
@@ -2671,7 +2692,25 @@
 
         <!-- FLOATING NAVIGATION DOCK -->
         <nav class="nav-dock" id="mainNav" aria-label="Навигация">
-            <div class="nav-pill-slider" id="navPill"></div>
+            <svg class="nav-dock-wave nav-dock-wave-left" viewBox="0 0 82 46" fill="none" aria-hidden="true">
+                <path d="M0 10 C22 14, 34 28, 56 46 L0 46 Z" fill="rgba(29,99,237,0.14)"/>
+                <path d="M0 18 C18 22, 28 32, 42 46 L0 46 Z" fill="#FBBF24" opacity="0.85"/>
+                <path d="M0 24 C14 28, 22 36, 32 46 L0 46 Z" fill="#0D9488" opacity="0.9"/>
+                <path d="M0 31 C10 34, 16 40, 22 46 L0 46 Z" fill="#1D63ED"/>
+                <path d="M12 36 L14 40 L18 42 L14 44 L12 48 L10 44 L6 42 L10 40 Z" fill="#FFFFFF"/>
+            </svg>
+            <svg class="nav-dock-wave nav-dock-wave-right" viewBox="0 0 82 46" fill="none" aria-hidden="true">
+                <path d="M82 10 C60 14, 48 28, 26 46 L82 46 Z" fill="rgba(29,99,237,0.14)"/>
+                <path d="M82 18 C64 22, 54 32, 40 46 L82 46 Z" fill="#FBBF24" opacity="0.85"/>
+                <path d="M82 24 C68 28, 60 36, 50 46 L82 46 Z" fill="#0D9488" opacity="0.9"/>
+                <path d="M82 31 C72 34, 66 40, 60 46 L82 46 Z" fill="#1D63ED"/>
+                <path d="M68 18 L70 22 L74 24 L70 26 L68 30 L66 26 L62 24 L66 22 Z" fill="#FBBF24"/>
+            </svg>
+            <div class="nav-pill-slider" id="navPill">
+                <svg class="nav-pill-sparkle" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 1 L9.8 6.2 L15 8 L9.8 9.8 L8 15 L6.2 9.8 L1 8 L6.2 6.2 Z" fill="#FBBF24"/>
+                </svg>
+            </div>
             <button type="button" class="nav-tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>

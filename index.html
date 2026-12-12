@@ -240,8 +240,8 @@
         }
 
         .brand-logo {
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             border-radius: var(--radius-md);
             border: 1px solid var(--border);
             background: #FFFFFF;
@@ -266,7 +266,7 @@
         }
 
         .brand-title h1 {
-            font-size: 14.5px;
+            font-size: 14px;
             font-weight: 600;
             letter-spacing: -0.02em;
             color: var(--text-main);
@@ -275,7 +275,7 @@
         }
 
         .brand-title p {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-muted);
             font-weight: 400;
             line-height: 1.25;
@@ -287,7 +287,7 @@
         .header-actions {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             flex-wrap: nowrap;
             justify-content: flex-end;
             flex-shrink: 0;
@@ -295,8 +295,8 @@
 
         /* UNIFORM LINEAR ICON SIZING */
         .ui-icon {
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             fill: none;
             stroke: currentColor;
             stroke-width: 1.65;
@@ -310,13 +310,13 @@
         /* BUTTONS */
         .btn {
             font-family: inherit;
-            padding: 7px 12px;
-            height: 34px;
+            padding: 6px 11px;
+            height: 32px;
             border-radius: var(--radius-md);
             border: 1px solid var(--border);
             background: var(--bg-card);
             color: var(--text-main);
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 500;
             cursor: pointer;
             transition: background-color 0.14s ease, border-color 0.14s ease;
@@ -397,8 +397,8 @@
         }
 
         .icon-btn {
-            width: 34px;
-            height: 34px;
+            width: 32px;
+            height: 32px;
             border-radius: var(--radius-md);
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -418,8 +418,8 @@
         }
 
         .icon-btn svg {
-            width: 16px;
-            height: 16px;
+            width: 14px;
+            height: 14px;
             fill: none;
             stroke: currentColor;
             stroke-width: 1.65;
@@ -431,12 +431,12 @@
         .badge,
         .tag,
         .pill-badge {
-            padding: 3px 8px;
+            padding: 2px 7px;
             border-radius: var(--radius-sm);
             background: var(--bg-subtle);
             border: 1px solid var(--border);
             color: var(--text-sub);
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 500;
             display: inline-flex;
             align-items: center;
@@ -490,26 +490,25 @@
             background: var(--bg-subtle);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            padding: 8px 10px;
+            padding: 7px 9px;
             min-width: 0;
         }
 
         .profile-metric-label {
-            font-size: 11px;
+            font-size: 10.5px;
             color: var(--text-muted);
             font-weight: 500;
             margin-bottom: 2px;
+            white-space: nowrap;
         }
 
         .profile-metric-val {
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 600;
             color: var(--text-main);
             font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
 
         /* BOTTOM NAVIGATION DOCK (FLAT SWISS BAR) */
@@ -2157,34 +2156,76 @@
         }
 
         /* RESPONSIVE */
-        @media (max-width: 680px) {
-            body { padding-bottom: calc(112px + var(--safe-bottom)); }
-            .container { padding: 10px 12px 16px; }
+        @media (max-width: 900px) {
+            .floating-tools-dock {
+                display: none !important;
+            }
             header.glass {
-                padding: 10px 12px;
-                margin-bottom: 14px;
-                gap: 8px;
+                position: sticky;
+                top: max(4px, var(--tg-safe-top));
+                z-index: 9000;
+            }
+            .header-btn-label { display: none; }
+            .header-actions #btnOpenCalc,
+            .header-actions #btnOpenHeaderPad {
+                display: inline-flex !important;
+                width: 30px;
+                height: 30px;
+                padding: 0;
+            }
+            .header-actions #btnOpenFormulaModal {
+                width: 30px;
+                height: 30px;
+                padding: 0;
+            }
+            .header-actions .icon-btn {
+                width: 30px;
+                height: 30px;
+            }
+        }
+
+        @media (max-width: 680px) {
+            body { padding-bottom: calc(96px + var(--safe-bottom)); }
+            .container { padding: 8px 10px 14px; }
+            header.glass {
+                padding: 8px 10px;
+                margin-bottom: 12px;
+                gap: 6px;
             }
             .brand { gap: 8px; }
-            .brand-logo { width: 34px; height: 34px; }
-            .brand-title h1 { font-size: 14px; }
-            .brand-title p { font-size: 11px; }
-            .header-btn-label { display: none; }
-            .header-actions #btnOpenCalc { display: none; }
-            .card, .task-card { padding: 16px; margin-bottom: 12px; }
-            .heatmap-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
-            .score-breakdown-grid, .grid-2, .sprint-modes-grid { grid-template-columns: 1fr; }
-            .big-metric { font-size: 36px; }
+            .brand-logo { width: 32px; height: 32px; }
+            .brand-title h1 { font-size: 13.5px; }
+            .brand-title p { font-size: 10.5px; }
+            .header-actions { gap: 4px; }
 
-            .floating-tools-dock {
-                bottom: calc(68px + var(--safe-bottom));
-                right: 10px;
+            .nav-dock {
+                bottom: calc(8px + var(--safe-bottom));
+                padding: 3px;
+                max-width: calc(100vw - 16px);
             }
+            .nav-tab-btn {
+                padding: 6px 8px;
+                font-size: 11.5px;
+                gap: 4px;
+            }
+            .nav-icon svg { width: 13px; height: 13px; }
+
+            .card, .task-card { padding: 14px; margin-bottom: 10px; }
+            .card-title { font-size: 13.5px; }
+            .task-text { font-size: 14px; line-height: 1.55; }
+            .profile-metric-val { font-size: 12px; }
+            .lb-row { font-size: 12.5px; padding: 8px 10px; }
+
+            .heatmap-grid { grid-template-columns: repeat(auto-fill, minmax(134px, 1fr)); }
+            .score-breakdown-grid, .grid-2, .sprint-modes-grid { grid-template-columns: 1fr; }
+            .big-metric { font-size: 34px; }
+            .sprint-clock { font-size: 24px; }
+
             .scratchpad-panel {
                 top: calc(8px + var(--tg-safe-top));
-                bottom: calc(70px + var(--safe-bottom));
-                left: 10px;
-                right: 10px;
+                bottom: calc(64px + var(--safe-bottom));
+                left: 8px;
+                right: 8px;
                 width: auto !important;
                 height: auto !important;
                 max-width: none !important;
@@ -2256,6 +2297,9 @@
                 <button type="button" class="btn" id="btnOpenCalc" title="Калькулятор">
                     <svg class="ui-icon" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
                     <span class="header-btn-label">Калькулятор</span>
+                </button>
+                <button type="button" class="icon-btn" id="btnOpenHeaderPad" onclick="toggleScratchpad()" title="Черновик" style="display:none;">
+                    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 </button>
                 <button type="button" class="icon-btn" id="btnToggleTheme" onclick="toggleAppTheme()" title="Сменить тему (Светлая / Тёмная)" aria-label="Сменить тему">
                     <span id="themeIcon" style="display:inline-flex; align-items:center; justify-content:center;">
@@ -2335,7 +2379,7 @@
                     </div>
                     <div class="profile-metric-cell">
                         <div class="profile-metric-label">Бонус PRO</div>
-                        <div class="profile-metric-val" id="subStatusDesc">0/3 друзей</div>
+                        <div class="profile-metric-val" id="subStatusDesc">0 из 3</div>
                     </div>
                 </div>
             </div>
@@ -6017,7 +6061,7 @@
                                 if (desc) {
                                     const cnt = sub.referrals_count || 0;
                                     const mod = cnt % 3;
-                                    desc.textContent = `${mod}/3 друзей (${cnt})`;
+                                    desc.textContent = `${mod} из 3`;
                                 }
                                 try { renderTasks(); } catch(e) {}
                                 try { renderVariantPresets(); } catch(e) {}

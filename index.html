@@ -994,14 +994,25 @@
             position: relative;
             background: var(--bg-subtle);
             border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
         }
 
-        .figure-box svg, .figure-box img {
+        .figure-box svg, .figure-box img, .figure-box > div:not(.figure-controls) {
             max-width: 100%;
             height: auto;
             max-height: 240px;
-            display: inline-block;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
             cursor: zoom-in;
+        }
+
+        .figure-controls {
+            width: 100%;
         }
 
         .figure-box img {

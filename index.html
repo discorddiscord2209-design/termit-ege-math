@@ -1016,21 +1016,33 @@
             position: relative;
             background: var(--bg-subtle);
             border: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
+            overflow-x: auto;
         }
 
-        .figure-box svg, .figure-box img, .figure-box > div:not(.figure-controls) {
+        .figure-box svg {
+            width: 100%;
+            max-width: 340px;
+            height: auto;
+            max-height: 260px;
+            display: block;
+            margin: 0 auto;
+            cursor: zoom-in;
+        }
+
+        .figure-box img {
             max-width: 100%;
             height: auto;
             max-height: 240px;
-            display: block;
+            display: inline-block;
+            vertical-align: middle;
+            cursor: zoom-in;
+        }
+
+        .figure-box > div:not(.figure-controls) {
+            max-width: 100%;
             margin-left: auto;
             margin-right: auto;
-            cursor: zoom-in;
+            text-align: center;
         }
 
         .figure-controls {

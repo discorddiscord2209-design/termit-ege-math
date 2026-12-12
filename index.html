@@ -4091,6 +4091,21 @@
                 return `<svg viewBox="0 0 320 180" class="${extraClass}">${trimmed}</svg>`;
             }
 
+            /** Renders task diagram/image box with scratchpad transfer control when task has a figure. */
+            function renderTaskFigureHTML(taskId, boxId = '') {
+                const figSVG = FIGURES[taskId] || '';
+                if (!figSVG) return '';
+                const idAttr = boxId ? ` id="${boxId}"` : '';
+                return `
+                    <div class="figure-box"${idAttr}>
+                        ${wrapFigureSVG(figSVG, 'task-svg')}
+                        <div class="figure-controls">
+                            <button type="button" class="btn-fig-tool btn-transfer-fig" onclick="transferFigureToScratchpad(${taskId})">Перенести в черновик</button>
+                        </div>
+                    </div>
+                `;
+            }
+
             function createTaskHTML(t) {
                 const isLocked = !userHasPro && !FREE_TASK_IDS.has(t.id);
                 if (isLocked) {
@@ -4118,16 +4133,7 @@
                     `;
                 }
                 const isSolved = state.solvedIds.includes(t.id);
-                const figSVG = FIGURES[t.id] || '';
-                
-                const figHTML = figSVG ? `
-                    <div class="figure-box" id="figbox-${t.id}">
-                        ${wrapFigureSVG(figSVG, 'task-svg')}
-                        <div class="figure-controls">
-                            <button type="button" class="btn-fig-tool btn-transfer-fig" onclick="transferFigureToScratchpad(${t.id})">Перенести в черновик</button>
-                        </div>
-                    </div>
-                ` : '';
+                const figHTML = renderTaskFigureHTML(t.id, `figbox-${t.id}`);
 
                 // Step-by-Step Solver steps
                 const stepSolverHTML = `
@@ -4719,15 +4725,7 @@
                 const card = document.getElementById('sprintTaskCard');
                 if (!card) return;
 
-                const figSVG = FIGURES[t.id] || '';
-                const figHTML = figSVG ? `
-                    <div class="figure-box">
-                        ${wrapFigureSVG(figSVG, 'task-svg')}
-                        <div class="figure-controls">
-                            <button type="button" class="btn-fig-tool btn-transfer-fig" onclick="transferFigureToScratchpad(${t.id})">Перенести в черновик</button>
-                        </div>
-                    </div>
-                ` : '';
+                const figHTML = renderTaskFigureHTML(t.id);
 
                 card.innerHTML = `
                     <div class="task-meta">
@@ -5349,6 +5347,7 @@
                     const tid = parseInt(tidStr, 10);
                     const t = FIPI_TASKS.find(x => x.id === tid);
                     if (!t) return '';
+                    const figHTML = renderTaskFigureHTML(t.id);
                     return `
                         <div class="card glass" style="margin-bottom: 12px; padding: 14px; overflow: hidden;">
                             <div class="task-meta" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
@@ -5356,6 +5355,7 @@
                                 <span class="tag tag-part2">Интервал: этап ${srs.stage}</span>
                             </div>
                             <div class="task-text" style="font-size: 14px; overflow-wrap: anywhere; word-break: break-word;">${t.text}</div>
+                            ${figHTML}
                             <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
                                 <button type="button" class="btn btn-primary" style="flex: 1 1 130px; white-space: normal;" onclick="openTasksForNumber(${t.num})">Решить сейчас</button>
                                 <button type="button" class="btn" style="flex: 1 1 160px; white-space: normal;" onclick="removeFromSRS(${t.id})">Удалить из очереди</button>

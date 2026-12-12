@@ -2591,8 +2591,8 @@
 
                 <div id="converterPresets" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;">
                     <button type="button" class="btn" data-preset="pass" onclick="applyScorePreset('pass')">Порог (27 б.)</button>
-                    <button type="button" class="btn" data-preset="budget" onclick="applyScorePreset('budget')">Бюджет (70–72 б.)</button>
-                    <button type="button" class="btn" data-preset="gentleman" onclick="applyScorePreset('gentleman')">Джентльмен (78 б.)</button>
+                    <button type="button" class="btn" data-preset="budget" onclick="applyScorePreset('budget')">Бюджет (72 б.)</button>
+                    <button type="button" class="btn" data-preset="gentleman" onclick="applyScorePreset('gentleman')">Джентльмен (82 б.)</button>
                     <button type="button" class="btn" data-preset="target84" onclick="applyScorePreset('target84')">Топ-ВУЗ (84 б.)</button>
                     <button type="button" class="btn" data-preset="max" onclick="applyScorePreset('max')">Сотка (100 б.)</button>
                 </div>
@@ -2600,7 +2600,7 @@
                 <div id="converterGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin-bottom: 16px;"></div>
 
                 <div class="glass-inner" style="padding: 16px; text-align: center;">
-                    <div class="big-metric" id="calcScoreFinal">78</div>
+                    <div class="big-metric" id="calcScoreFinal">82</div>
                     <div style="font-size: 13px; color: var(--text-muted); margin-top: 4px; font-family: 'JetBrains Mono', monospace;" id="calcRawFinal">18 первичных баллов из 32</div>
                 </div>
             </div>
@@ -2907,9 +2907,9 @@
 
             const SCORE_SCALE = {
                 0: 0, 1: 6, 2: 11, 3: 17, 4: 22, 5: 27, 6: 34, 7: 40, 8: 46, 9: 52, 10: 58,
-                11: 64, 12: 66, 13: 68, 14: 70, 15: 72, 16: 74, 17: 76, 18: 78, 19: 80,
-                20: 82, 21: 84, 22: 86, 23: 88, 24: 90, 25: 92, 26: 94, 27: 96, 28: 98,
-                29: 100, 30: 100, 31: 100, 32: 100
+                11: 64, 12: 70, 13: 72, 14: 74, 15: 76, 16: 78, 17: 80, 18: 82, 19: 84,
+                20: 86, 21: 88, 22: 90, 23: 92, 24: 94, 25: 95, 26: 96, 27: 97, 28: 98,
+                29: 99, 30: 100, 31: 100, 32: 100
             };
 
             const MAX_POINTS = {
@@ -3525,11 +3525,11 @@
                         statusTag.textContent = 'Топ-ВУЗ (84+)';
                         statusTag.style.color = 'var(--success)';
                         if (adviceText) adviceText.innerHTML = `Великолепно! Прогноз: <strong>${pred.testScore} баллов</strong>. Отработайте пункт 19(в) и параметры №18 до совершенства.`;
-                    } else if (pred.testScore >= 76) {
-                        statusTag.textContent = 'Джентльмен (78 б.)';
+                    } else if (pred.testScore >= 78) {
+                        statusTag.textContent = 'Джентльмен (82 б.)';
                         statusTag.style.color = 'var(--accent-text)';
-                        if (adviceText) adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. До заветных 80+ осталось взять +1 балл в №14(а) или №19(а)!`;
-                    } else if (pred.testScore >= 66) {
+                        if (adviceText) adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. До заветных 84+ осталось взять +1 балл в №14(а) или №19(а)!`;
+                    } else if (pred.testScore >= 70) {
                         statusTag.textContent = 'Часть 1 закрыта';
                         statusTag.style.color = 'var(--warning)';
                         if (adviceText) adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. Подключайте джентльменский набор: №13 (уравнения), №15 (неравенства), №16 (экономику)!`;
@@ -5175,9 +5175,9 @@
             // ==================== CONVERTER 2026 ====================
             const SCORE_PRESETS = {
                 pass:      {1:1,2:1,3:1,4:1,5:1,6:0,7:0,8:0,9:0,10:0,11:0,12:0,13:0,14:0,15:0,16:0,17:0,18:0,19:0},
-                budget:    {1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,10:1,11:1,12:1,13:2,14:0,15:1,16:0,17:0,18:0,19:0},
+                budget:    {1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,10:1,11:1,12:1,13:1,14:0,15:0,16:0,17:0,18:0,19:0},
                 gentleman: {1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,10:1,11:1,12:1,13:2,14:0,15:2,16:2,17:0,18:0,19:0},
-                target84:  {1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,10:1,11:1,12:1,13:2,14:2,15:2,16:2,17:0,18:0,19:1},
+                target84:  {1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,10:1,11:1,12:1,13:2,14:1,15:2,16:2,17:0,18:0,19:0},
                 max:       {1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,10:1,11:1,12:1,13:2,14:3,15:2,16:2,17:3,18:4,19:4}
             };
             let converterTouchedLocally = false;

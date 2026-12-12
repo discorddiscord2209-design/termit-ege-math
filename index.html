@@ -490,21 +490,28 @@
             background: var(--bg-subtle);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            padding: 9px 11px;
+            padding: 12px 8px;
             min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 4px;
         }
 
         .profile-metric-label {
-            font-size: 11.5px;
+            font-size: 13px;
             color: var(--text-muted);
             font-weight: 500;
-            margin-bottom: 3px;
+            line-height: 1.2;
             white-space: nowrap;
         }
 
         .profile-metric-val {
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 21px;
+            font-weight: 700;
+            line-height: 1.15;
             color: var(--text-main);
             font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
@@ -683,7 +690,7 @@
         }
 
         .score-breakdown-item {
-            padding: 10px 10px;
+            padding: 12px 10px;
             border-radius: var(--radius-md);
             background: var(--bg-subtle);
             border: 1px solid var(--border);
@@ -691,15 +698,15 @@
         }
 
         .score-breakdown-item .label {
-            font-size: 11px;
+            font-size: 12.5px;
             color: var(--text-muted);
             font-weight: 500;
         }
 
         .score-breakdown-item .val {
-            font-size: 14px;
-            font-weight: 600;
-            margin-top: 3px;
+            font-size: 19px;
+            font-weight: 700;
+            margin-top: 5px;
             color: var(--text-main);
             font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
@@ -761,7 +768,7 @@
             background: var(--bg-subtle);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            padding: 10px 12px;
+            padding: 12px 13px;
             cursor: pointer;
             transition: border-color 0.14s ease, background-color 0.14s ease;
             position: relative;
@@ -784,23 +791,23 @@
         }
 
         .heatmap-num {
-            font-size: 13.5px;
-            font-weight: 600;
+            font-size: 16px;
+            font-weight: 700;
             font-family: 'JetBrains Mono', monospace;
             color: var(--text-main);
         }
 
         .heatmap-pts {
-            font-size: 11px;
-            font-weight: 500;
+            font-size: 12.5px;
+            font-weight: 600;
             color: var(--text-muted);
             font-family: 'JetBrains Mono', monospace;
         }
 
         .heatmap-topic {
-            font-size: 11.5px;
-            color: var(--text-muted);
-            margin-top: 3px;
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-top: 5px;
             line-height: 1.3;
             white-space: nowrap;
             overflow: hidden;
@@ -808,9 +815,9 @@
         }
 
         .heatmap-stat {
-            font-size: 11.5px;
+            font-size: 13px;
             font-weight: 600;
-            margin-top: 7px;
+            margin-top: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -1464,13 +1471,13 @@
         }
 
         .sprint-mode-time {
-            font-size: 14px;
-            font-weight: 600;
+            font-size: 16px;
+            font-weight: 700;
             color: var(--text-main);
         }
 
         .sprint-mode-sub {
-            font-size: 12px;
+            font-size: 13px;
             color: var(--text-muted);
             font-family: 'JetBrains Mono', monospace;
         }
@@ -1621,19 +1628,19 @@
 
         .variant-preset-chip {
             flex-shrink: 0;
-            padding: 8px 12px;
+            padding: 10px 14px;
             border-radius: var(--radius-md);
             border: 1px solid var(--border);
             background: var(--bg-subtle);
             color: var(--text-sub);
-            font-size: 12.5px;
+            font-size: 13.5px;
             font-weight: 600;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            gap: 2px;
-            min-width: 145px;
+            gap: 3px;
+            min-width: 150px;
             text-align: left;
         }
 
@@ -1649,7 +1656,7 @@
         }
 
         .variant-preset-sub {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 400;
             color: var(--text-muted);
         }
@@ -1688,15 +1695,15 @@
         }
 
         .conv-seg-btn {
-            min-width: 26px;
-            height: 24px;
-            padding: 0 6px;
+            min-width: 28px;
+            height: 28px;
+            padding: 0 7px;
             border: none;
             border-radius: 3px;
             background: transparent;
             color: var(--text-muted);
             font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 600;
             cursor: pointer;
             transition: background-color 0.12s ease, color 0.12s ease;
@@ -2194,7 +2201,8 @@
             .card, .task-card { padding: 16px; margin-bottom: 12px; }
             .card-title { font-size: 15px; }
             .task-text { font-size: 15px; line-height: 1.6; }
-            .profile-metric-val { font-size: 13.5px; }
+            .profile-metric-label { font-size: 12.5px; }
+            .profile-metric-val { font-size: 19px; }
             .lb-row { font-size: 13.5px; padding: 9px 11px; }
 
             .heatmap-grid { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); }
@@ -5217,7 +5225,7 @@
                     }
                     html += `
                         <div class="glass-inner conv-row-card" id="convRow-${num}">
-                            <strong style="font-size: 12.5px; font-weight: 600; color: var(--text-main); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">№${num} · ${TOPIC_NAMES[num]}</strong>
+                            <strong style="font-size: 13.5px; font-weight: 600; color: var(--text-main); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">№${num} · ${TOPIC_NAMES[num]}</strong>
                             <div class="conv-seg-group" role="group" aria-label="Баллы за задание №${num}">
                                 ${segButtons}
                             </div>

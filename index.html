@@ -21,7 +21,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
         :root,
@@ -161,6 +161,16 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        h1, h2, h3, h4,
+        .brand-title h1,
+        .card-title,
+        .modal-header h3,
+        .sprint-mode-card h3,
+        #dashUserName {
+            font-family: 'Unbounded', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: -0.02em;
+        }
+
         button:focus { outline: none; }
         button:focus-visible, .btn:focus-visible, .nav-tab-btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
             outline: 2px solid var(--accent);
@@ -266,8 +276,8 @@
         }
 
         .brand-title h1 {
-            font-size: 15.5px;
-            font-weight: 600;
+            font-size: 14.5px;
+            font-weight: 700;
             letter-spacing: -0.02em;
             color: var(--text-main);
             line-height: 1.2;
@@ -635,9 +645,9 @@
         }
 
         .card-title {
-            font-size: 15.5px;
-            font-weight: 600;
-            letter-spacing: -0.015em;
+            font-size: 14.5px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
             color: var(--text-main);
             display: flex;
             align-items: center;
@@ -2198,7 +2208,7 @@
             }
             .brand { gap: 9px; }
             .brand-logo { width: 38px; height: 38px; }
-            .brand-title h1 { font-size: 15px; }
+            .brand-title h1 { font-size: 13.5px; }
             .brand-title p { font-size: 11.5px; }
             .header-actions { gap: 6px; }
             .header-btn-label { display: none; }
@@ -2256,7 +2266,7 @@
             .nav-icon svg { width: 19px; height: 19px; }
 
             .card, .task-card { padding: 16px; margin-bottom: 12px; }
-            .card-title { font-size: 15px; }
+            .card-title { font-size: 14px; }
             .task-text { font-size: 15px; line-height: 1.6; }
             .profile-metric-label { font-size: 12.5px; }
             .profile-metric-val { font-size: 19px; }

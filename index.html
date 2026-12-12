@@ -523,17 +523,17 @@
         /* BOTTOM NAVIGATION DOCK (FLAT SWISS BAR) */
         .nav-dock {
             position: fixed;
-            bottom: calc(10px + var(--safe-bottom));
+            bottom: calc(18px + var(--safe-bottom));
             left: 50%;
             transform: translateX(-50%);
             display: flex;
             align-items: center;
-            gap: 3px;
-            padding: 5px;
+            gap: 4px;
+            padding: 6px;
             border-radius: var(--radius-lg);
             background: var(--bg-card);
             border: 1px solid var(--border-strong);
-            box-shadow: none;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
             z-index: 10000;
             max-width: calc(100vw - 16px);
             overflow-x: auto;
@@ -541,17 +541,20 @@
             scrollbar-width: none;
         }
 
+        [data-theme="dark"] .nav-dock {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+
         .nav-dock::-webkit-scrollbar { display: none; }
 
         .nav-pill-slider {
             position: absolute;
-            top: 5px;
-            bottom: 5px;
+            top: 0;
             left: 0;
             border-radius: var(--radius-sm);
             background: var(--accent);
-            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), width 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-            will-change: transform, width;
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), width 0.18s cubic-bezier(0.22, 1, 0.36, 1), height 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, width, height;
             pointer-events: none;
             z-index: 1;
         }
@@ -562,7 +565,7 @@
             border: none;
             background: transparent;
             color: var(--text-muted);
-            padding: 9px 13px;
+            padding: 10px 15px;
             border-radius: var(--radius-sm);
             font-family: inherit;
             font-size: 13.5px;
@@ -570,10 +573,14 @@
             cursor: pointer;
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 7px;
             white-space: nowrap;
             transition: color 0.14s ease;
         }
+
+        .nav-label-short { display: none; }
+        .nav-label-full { display: inline; }
 
         .nav-tab-btn:hover { color: var(--text-main); }
 
@@ -2192,17 +2199,50 @@
                 padding: 0;
             }
 
+            body {
+                padding-bottom: calc(122px + var(--safe-bottom));
+            }
+
             .nav-dock {
-                bottom: calc(8px + var(--safe-bottom));
-                padding: 4px;
-                max-width: calc(100vw - 14px);
+                bottom: calc(16px + var(--safe-bottom));
+                left: 10px;
+                right: 10px;
+                transform: none;
+                width: calc(100vw - 20px);
+                max-width: none;
+                display: grid;
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+                gap: 2px;
+                padding: 6px;
+                overflow: visible;
             }
             .nav-tab-btn {
-                padding: 8px 11px;
-                font-size: 13px;
-                gap: 6px;
+                flex-direction: column;
+                padding: 8px 2px;
+                min-height: 54px;
+                min-width: 0;
+                font-size: 10.5px;
+                line-height: 1.15;
+                gap: 4px;
+                overflow: hidden;
             }
-            .nav-icon svg { width: 15px; height: 15px; }
+            .nav-label-full { display: none; }
+            .nav-label-short {
+                display: block;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .nav-tab-btn .badge-count {
+                position: absolute;
+                top: 3px;
+                right: 4px;
+                padding: 1px 4px;
+                font-size: 9px;
+                line-height: 1.2;
+            }
+            .nav-icon svg { width: 19px; height: 19px; }
 
             .card, .task-card { padding: 16px; margin-bottom: 12px; }
             .card-title { font-size: 15px; }
@@ -2217,7 +2257,7 @@
             .sprint-clock { font-size: 26px; }
 
             .floating-tools-dock {
-                bottom: calc(68px + var(--safe-bottom));
+                bottom: calc(96px + var(--safe-bottom));
                 right: 10px;
                 padding: 4px;
                 gap: 4px;
@@ -2229,7 +2269,7 @@
 
             .scratchpad-panel {
                 top: calc(8px + var(--tg-safe-top));
-                bottom: calc(70px + var(--safe-bottom));
+                bottom: calc(96px + var(--safe-bottom));
                 left: 8px;
                 right: 8px;
                 width: auto !important;
@@ -2323,38 +2363,44 @@
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
                 </span>
-                <span>Главная</span>
+                <span class="nav-label-full">Главная</span>
+                <span class="nav-label-short">Главная</span>
             </button>
             <button type="button" class="nav-tab-btn" data-tab="tasks" onclick="switchTab('tasks')">
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                 </span>
-                <span>Тренажёр №1–19</span>
+                <span class="nav-label-full">Тренажёр №1–19</span>
+                <span class="nav-label-short">Задачи</span>
             </button>
             <button type="button" class="nav-tab-btn" data-tab="sprint" onclick="switchTab('sprint')">
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 </span>
-                <span>Спринт 1–12</span>
+                <span class="nav-label-full">Спринт 1–12</span>
+                <span class="nav-label-short">Спринт</span>
             </button>
             <button type="button" class="nav-tab-btn" data-tab="variant" onclick="switchTab('variant')">
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                 </span>
-                <span>КИМ (235м)</span>
+                <span class="nav-label-full">КИМ (235м)</span>
+                <span class="nav-label-short">КИМ</span>
             </button>
             <button type="button" class="nav-tab-btn" data-tab="srs" onclick="switchTab('srs')">
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                 </span>
-                <span>Повтор</span>
+                <span class="nav-label-full">Повтор</span>
+                <span class="nav-label-short">Повтор</span>
                 <span class="badge-count" id="navSrsBadge">0</span>
             </button>
             <button type="button" class="nav-tab-btn" data-tab="converter" onclick="switchTab('converter')">
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                 </span>
-                <span>Прогноз и цель</span>
+                <span class="nav-label-full">Прогноз и цель</span>
+                <span class="nav-label-short">Прогноз</span>
             </button>
         </nav>
 
@@ -3325,7 +3371,8 @@
                 const activeBtn = nav ? nav.querySelector('.nav-tab-btn.active') : null;
                 if (!nav || !pill || !activeBtn) return;
                 pill.style.width = `${activeBtn.offsetWidth}px`;
-                pill.style.transform = `translate3d(${activeBtn.offsetLeft}px, 0, 0)`;
+                pill.style.height = `${activeBtn.offsetHeight}px`;
+                pill.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
             }
             window.addEventListener('resize', updateNavPill, { passive: true });
             requestAnimationFrame(updateNavPill);
@@ -3423,6 +3470,7 @@
                 const target = document.getElementById(tabId);
                 if (target) target.classList.add('active');
 
+                updateNavPill();
                 requestAnimationFrame(() => {
                     updateNavPill();
                     if (activeBtn && activeBtn.scrollIntoView) {

@@ -2258,12 +2258,12 @@
             </div>
             <h3 style="font-size:17px; font-weight:600; color:var(--text-main); margin-bottom:8px;">Полный доступ к подготовке</h3>
             <p id="proModalReason" style="font-size:13.5px; color:var(--text-sub); line-height:1.55; margin-bottom:14px;">
-                На базовом уровне доступны 3 фиксированные задачи каждого типа, 1 пробник и 1 Спринт.
+                На базовом уровне открыты 10 задач 1-й части (обновляются каждые 24 часа), 3 задачи 2-й части и 1 Спринт раз в 2 дня.
             </p>
             <div class="glass-inner" style="padding:12px 14px; margin-bottom:16px; font-size:13px; line-height:1.65; color:var(--text-sub);">
-                <div>— Все <strong>1003 задания ФИПИ</strong> (№1–19) с разборами</div>
-                <div>— Все <strong>варианты КИМ</strong> и случайная генерация</div>
-                <div>— <strong>Безлимитный Спринт 1–12</strong> и облачное сохранение</div>
+                <div>— Все <strong>1003 задания ФИПИ</strong> (№1–19) без дневных лимитов</div>
+                <div>— <strong>Подсказки, решения и пошаговый разбор</strong> каждой задачи</div>
+                <div>— <strong>Безлимитный Спринт 1–12</strong> и все варианты КИМ</div>
             </div>
             <div style="display:flex; flex-direction:column; gap:8px;">
                 <button type="button" class="btn btn-primary btn-full" onclick="openBotForPro()">
@@ -2482,6 +2482,8 @@
                         </label>
                     </div>
                 </div>
+
+                <div id="sprintCooldownBanner" class="glass-inner" style="display: none; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; color: var(--text-sub); border-left: 3px solid var(--accent);"></div>
 
                 <button type="button" class="btn btn-sprint btn-full" onclick="startSprintSession()">
                     Начать спринт
@@ -3672,21 +3674,66 @@
             let myReferralLink = 'https://t.me/Terrmitege_bot';
             let userHasPro = false;
             let freeSprintsUsed = 0;
+            let nextFreeSprintAt = 0;
+            try {
+                const lastSp = Number(storageGet('termit_last_free_sprint_ms') || 0);
+                if (lastSp > 0) nextFreeSprintAt = lastSp + 48 * 3600 * 1000;
+            } catch(e) {}
 
-            const FREE_TASK_IDS = new Set();
-            for (let num = 1; num <= 19; num++) {
-                const sortedForNum = FIPI_TASKS.filter(t => t.num === num).sort((a, b) => a.id - b.id);
-                sortedForNum.slice(0, 3).forEach(t => FREE_TASK_IDS.add(t.id));
+            function trackAnalyticsEvent(event, meta = '') {
+                if (!tg || !tg.initData) return;
+                try {
+                    fetch('https://termit-ege-bot.termit-ege-2026.workers.dev/api/analytics/event', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Tg-Init-Data': tg.initData
+                        },
+                        body: JSON.stringify({ event, meta }),
+                        keepalive: true
+                    }).catch(() => {});
+                } catch(e) {}
             }
 
-            window.openProModal = function(reason = '') {
+            const FREE_TASK_IDS = new Set();
+            const freeDayIndex = Math.floor(Date.now() / 86400000);
+            for (let num = 1; num <= 19; num++) {
+                const sortedForNum = FIPI_TASKS.filter(t => t.num === num).sort((a, b) => a.id - b.id);
+                if (sortedForNum.length === 0) continue;
+                if (num <= 12) {
+                    // 10 rotating tasks per day for Part 1 (updates every 24h)
+                    const count = Math.min(10, sortedForNum.length);
+                    const startIdx = (freeDayIndex * 10) % sortedForNum.length;
+                    for (let k = 0; k < count; k++) {
+                        FREE_TASK_IDS.add(sortedForNum[(startIdx + k) % sortedForNum.length].id);
+                    }
+                } else {
+                    // 3 fixed tasks for Part 2 (never rotate)
+                    sortedForNum.slice(0, 3).forEach(t => FREE_TASK_IDS.add(t.id));
+                }
+            }
+
+            function formatSprintCooldownMsg() {
+                const remMs = Math.max(0, nextFreeSprintAt - Date.now());
+                if (remMs <= 0) return '';
+                const remHours = Math.ceil(remMs / 3600000);
+                let timeLabel = '2 дня';
+                if (remHours >= 36) timeLabel = '2 дня';
+                else if (remHours >= 24) timeLabel = `1 дн. ${remHours - 24} ч`;
+                else if (remHours >= 1) timeLabel = `${remHours} ч`;
+                else timeLabel = `${Math.max(1, Math.ceil(remMs / 60000))} мин`;
+                return `Следующий бесплатный спринт через ${timeLabel} или прямо сейчас в PRO`;
+            }
+
+            window.openProModal = function(reason = '', gateName = '') {
                 const modal = document.getElementById('proModal');
                 const rEl = document.getElementById('proModalReason');
                 if (rEl) {
-                    rEl.textContent = reason || 'На базовом уровне доступны 3 фиксированные задачи каждого типа, 1 пробник (Вариант №1) и 1 Спринт.';
+                    rEl.textContent = reason || 'На базовом уровне открыты 10 задач 1-й части в день, 3 задачи 2-й части и Спринт раз в 2 дня. Подсказки и разборы — в PRO.';
                 }
                 if (modal) modal.classList.add('open');
                 triggerHaptic('medium');
+                trackAnalyticsEvent('pro_modal_open', gateName || 'manual');
             };
 
             window.closeProModal = function() {
@@ -3695,6 +3742,7 @@
             };
 
             window.openBotForPro = function() {
+                trackAnalyticsEvent('pro_cta_click', 'modal_bot_btn');
                 const botUrl = 'https://t.me/Terrmitege_bot';
                 if (tg && tg.openTelegramLink) tg.openTelegramLink(botUrl);
                 else window.open(botUrl, '_blank');
@@ -3961,6 +4009,10 @@
                 const isLocked = !userHasPro && !FREE_TASK_IDS.has(t.id);
                 if (isLocked) {
                     const plainPreview = String(t.text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 95);
+                    const lockReason = t.part === 1
+                        ? 'На базовом уровне открыты 10 задач каждого номера на 24 часа (обновляются ежедневно). С PRO доступны все 1003 задания ФИПИ.'
+                        : 'На базовом уровне открыты 3 фиксированные задачи каждого номера 2-й части. Все задания 2-й части доступны в PRO.';
+                    const gateTag = t.part === 1 ? 'part1_daily_10' : 'part2_limit_3';
                     return `
                         <div class="task-card" id="taskCard-${t.id}">
                             <div class="task-meta">
@@ -3973,7 +4025,7 @@
                             <div class="task-text" style="color: var(--text-muted); margin-bottom: 12px;">
                                 ${escapeHTML(plainPreview)}...
                             </div>
-                            <button type="button" class="btn btn-primary btn-full" onclick="openProModal('В базовом доступе открыты 3 фиксированные задачи каждого типа. Оформите PRO, чтобы открыть все 1003 задания ФИПИ.')">
+                            <button type="button" class="btn btn-primary btn-full" onclick="trackAnalyticsEvent('limit_hit','${gateTag}'); openProModal('${lockReason}', '${gateTag}')">
                                 Открыть в PRO
                             </button>
                         </div>
@@ -4263,13 +4315,17 @@
                             <strong style="color: var(--success); font-family: 'JetBrains Mono', monospace;">${escapeHTML(t.answer)}</strong>
                         </div>
                         <div style="font-size: 12px; color: var(--text-sub); border-top: 1px solid var(--border); padding-top: 8px;">
-                            Ниже открыто подробное решение. Сравните шаги и выберите балл самооценки (0–${MAX_POINTS[t.num]} б.).
+                            ${userHasPro
+                                ? `Ниже открыто подробное решение. Сравните шаги и выберите балл самооценки (0–${MAX_POINTS[t.num]} б.).`
+                                : `Подробный разбор и пошаговое решение доступны в PRO. <button type="button" class="btn" style="height:26px; padding:2px 8px; font-size:11.5px; margin-left:6px;" onclick="trackAnalyticsEvent('limit_hit','solution_pro_gate'); openProModal('Подробные решения и пошаговые разборы доступны только в PRO.', 'solution_pro_gate')">Открыть в PRO</button>`}
                         </div>
                     `;
                 }
                 
-                const solBox = document.getElementById(`solbox-${taskId}`);
-                if (solBox) solBox.classList.add('open');
+                if (userHasPro) {
+                    const solBox = document.getElementById(`solbox-${taskId}`);
+                    if (solBox) solBox.classList.add('open');
+                }
                 
                 renderVariantStepper();
             };
@@ -4290,9 +4346,14 @@
                 playClickSound();
             };
 
-            // STEP-BY-STEP SOLVER CONTROLLER
+            // STEP-BY-STEP SOLVER CONTROLLER (PRO ONLY)
             window.toggleStepSolver = function(taskId) {
                 playClickSound();
+                if (!userHasPro) {
+                    trackAnalyticsEvent('limit_hit', 'steps_pro_gate');
+                    openProModal('Пошаговые разборы задач доступны только по подписке PRO.', 'steps_pro_gate');
+                    return;
+                }
                 const box = document.getElementById(`stepbox-${taskId}`);
                 if (!box) return;
                 box.classList.toggle('open');
@@ -4315,12 +4376,22 @@
 
             window.toggleHint = function(id) {
                 playClickSound();
+                if (!userHasPro) {
+                    trackAnalyticsEvent('limit_hit', 'hint_pro_gate');
+                    openProModal('Подсказки к задачам доступны только по подписке PRO.', 'hint_pro_gate');
+                    return;
+                }
                 const el = document.getElementById(`hintbox-${id}`);
                 if (el) el.classList.toggle('open');
             };
 
             window.toggleSolution = function(id) {
                 playClickSound();
+                if (!userHasPro) {
+                    trackAnalyticsEvent('limit_hit', 'solution_pro_gate');
+                    openProModal('Подробные математические решения доступны только по подписке PRO.', 'solution_pro_gate');
+                    return;
+                }
                 const el = document.getElementById(`solbox-${id}`);
                 if (el) el.classList.toggle('open');
             };
@@ -4345,6 +4416,7 @@
                     if (!state.solvedIds.includes(id)) {
                         state.solvedIds.push(id);
                     }
+                    trackAnalyticsEvent('task_solved', String(t.num));
                     recordDailySolveProgress();
                     // Remove from SRS if solved
                     delete state.srsQueue[id];
@@ -4431,8 +4503,11 @@
             window.startSprintSession = async function() {
                 playClickSound();
                 if (!userHasPro) {
-                    if (freeSprintsUsed >= 1) {
-                        openProModal('Вы уже использовали 1 бесплатный Спринт на базовом уровне. Оформите PRO для безлимитных тренировок!');
+                    if (nextFreeSprintAt > Date.now()) {
+                        const msg = formatSprintCooldownMsg() || 'Следующий бесплатный спринт через 2 дня или прямо сейчас в PRO';
+                        trackAnalyticsEvent('limit_hit', 'sprint_cooldown');
+                        openProModal(msg, 'sprint_cooldown');
+                        renderSprintTab();
                         return;
                     }
                     if (tg && tg.initData) {
@@ -4443,16 +4518,31 @@
                             });
                             const data = await resp.json();
                             if (!data || !data.allowed) {
-                                freeSprintsUsed = 1;
-                                openProModal('Бесплатный Спринт уже использован. Оформите PRO для безлимитных тренировок!');
+                                if (data && data.next_free_sprint_at) {
+                                    nextFreeSprintAt = Date.parse(data.next_free_sprint_at) || (Date.now() + 48 * 3600 * 1000);
+                                } else {
+                                    nextFreeSprintAt = Date.now() + 48 * 3600 * 1000;
+                                }
+                                const msg = formatSprintCooldownMsg() || 'Следующий бесплатный спринт через 2 дня или прямо сейчас в PRO';
+                                trackAnalyticsEvent('limit_hit', 'sprint_cooldown');
+                                openProModal(msg, 'sprint_cooldown');
+                                renderSprintTab();
                                 return;
                             }
                             userHasPro = Boolean(data.pro);
                             freeSprintsUsed = Number(data.free_sprints_used || 1);
+                            if (data.next_free_sprint_at) {
+                                nextFreeSprintAt = Date.parse(data.next_free_sprint_at) || (Date.now() + 48 * 3600 * 1000);
+                            } else {
+                                nextFreeSprintAt = Date.now() + 48 * 3600 * 1000;
+                            }
+                            storageSet('termit_last_free_sprint_ms', String(Date.now()));
                         } catch(e) {}
                     } else {
-                        freeSprintsUsed = 1;
+                        nextFreeSprintAt = Date.now() + 48 * 3600 * 1000;
+                        storageSet('termit_last_free_sprint_ms', String(Date.now()));
                     }
+                    renderSprintTab();
                 }
                 switchTab('sprint');
 
@@ -4749,8 +4839,24 @@
                 const startBox = document.getElementById('sprintStartBox');
                 const historyBox = document.getElementById('sprintHistoryBox');
                 const historyList = document.getElementById('sprintHistoryList');
+                const cdBanner = document.getElementById('sprintCooldownBanner');
 
                 if (startBox) startBox.style.display = 'block';
+                if (cdBanner) {
+                    if (!userHasPro && nextFreeSprintAt > Date.now()) {
+                        cdBanner.style.display = 'flex';
+                        cdBanner.style.alignItems = 'center';
+                        cdBanner.style.justifyContent = 'space-between';
+                        cdBanner.style.gap = '10px';
+                        cdBanner.style.flexWrap = 'wrap';
+                        cdBanner.innerHTML = `
+                            <span>${formatSprintCooldownMsg()}</span>
+                            <button type="button" class="btn btn-primary" style="height:30px; padding:4px 10px; font-size:12px;" onclick="openProModal(formatSprintCooldownMsg(), 'sprint_banner')">Открыть PRO</button>
+                        `;
+                    } else {
+                        cdBanner.style.display = 'none';
+                    }
+                }
                 if (historyBox && state.sprintHistory.length > 0) {
                     historyBox.style.display = 'block';
                     historyList.innerHTML = state.sprintHistory.slice(-5).reverse().map(h => `
@@ -6058,6 +6164,10 @@
                                 const sub = res.subscription;
                                 userHasPro = Boolean(sub.active);
                                 freeSprintsUsed = Number(sub.free_sprints_used || 0);
+                                if (sub.next_free_sprint_at) {
+                                    const nMs = Date.parse(sub.next_free_sprint_at);
+                                    if (!Number.isNaN(nMs)) nextFreeSprintAt = nMs;
+                                }
                                 if (sub.ref_link) myReferralLink = sub.ref_link;
                                 const badge = document.getElementById('subStatusBadge');
                                 const desc = document.getElementById('subStatusDesc');
@@ -6106,6 +6216,7 @@
             renderNumStrip();
             renderVariantPresets();
             loadLeaderboard(false);
+            trackAnalyticsEvent('session_open', String((state.solvedIds || []).length));
         })();
     </script>
 </body>

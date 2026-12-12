@@ -6306,8 +6306,25 @@
                                 const badge = document.getElementById('subStatusBadge');
                                 const desc = document.getElementById('subStatusDesc');
                                 if (badge) {
-                                    badge.textContent = sub.active ? (sub.until ? `PRO до ${sub.until}` : 'PRO') : 'Базовый';
-                                    if (sub.active) badge.className = 'tag tag-solved';
+                                    if (sub.active) {
+                                        let badgeLabel = 'PRO · бессрочно';
+                                        if (sub.until) {
+                                            const todayStr = new Date().toISOString().slice(0, 10);
+                                            const diffDays = Math.round((Date.parse(sub.until + 'T00:00:00Z') - Date.parse(todayStr + 'T00:00:00Z')) / 86400000);
+                                            if (Number.isNaN(diffDays)) {
+                                                badgeLabel = `PRO до ${sub.until}`;
+                                            } else if (diffDays <= 0) {
+                                                badgeLabel = 'PRO · последний день';
+                                            } else {
+                                                badgeLabel = `PRO · ${diffDays} дн.`;
+                                            }
+                                        }
+                                        badge.textContent = badgeLabel;
+                                        badge.className = 'tag tag-solved';
+                                    } else {
+                                        badge.textContent = 'Базовый';
+                                        badge.className = 'tag tag-part2';
+                                    }
                                 }
                                 if (desc) {
                                     const cnt = sub.referrals_count || 0;

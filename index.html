@@ -1905,7 +1905,7 @@
             margin: 0 4px;
         }
 
-        .calc-fab, .scratchpad-fab {
+        .calc-fab, .scratchpad-fab, .scroll-fab {
             width: 38px;
             height: 38px;
             border-radius: var(--radius-sm);
@@ -1918,14 +1918,24 @@
             cursor: pointer;
         }
 
-        .calc-fab:hover, .scratchpad-fab:hover {
+        .calc-fab:hover, .scratchpad-fab:hover, .scroll-fab:hover {
             background: var(--bg-subtle);
             color: var(--text-main);
         }
 
-        .scratchpad-fab { color: var(--accent-text); }
+        .scratchpad-fab, .scroll-fab { color: var(--accent-text); }
 
-        .calc-fab svg, .scratchpad-fab svg {
+        .scroll-fab.is-return {
+            background: var(--accent);
+            color: var(--accent-contrast);
+        }
+
+        .scroll-fab.is-return:hover {
+            background: var(--accent-hover);
+            color: var(--accent-contrast);
+        }
+
+        .calc-fab svg, .scratchpad-fab svg, .scroll-fab svg {
             width: 17px;
             height: 17px;
             fill: none;
@@ -2397,7 +2407,7 @@
                 padding: 4px;
                 gap: 4px;
             }
-            .calc-fab, .scratchpad-fab {
+            .calc-fab, .scratchpad-fab, .scroll-fab {
                 width: 38px;
                 height: 38px;
             }
@@ -2805,6 +2815,10 @@
 
     <!-- UNIFIED QUICK-TOOLS CAPSULE -->
     <div class="floating-tools-dock" id="floatingToolsDock">
+        <button type="button" class="scroll-fab" id="btnTasksScrollToggle" onclick="handleTasksScrollToggle()" title="Наверх" aria-label="Наверх" style="display: none;">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+        <div class="floating-dock-divider" id="tasksScrollDivider" style="display: none;"></div>
         <button type="button" class="calc-fab" id="btnOpenFloatingCalc" onclick="toggleCalculator()" title="Калькулятор" aria-label="Открыть калькулятор">
             <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
         </button>
@@ -3511,6 +3525,72 @@
             window.addEventListener('resize', updateNavPill, { passive: true });
             requestAnimationFrame(updateNavPill);
 
+            // TASKS SCROLL-TO-TOP & RETURN-TO-POSITION BUTTON
+            let savedTasksScrollY = 0;
+            let tasksScrollAnimating = false;
+            let tasksScrollAnimTimer = null;
+
+            function updateTasksScrollBtn() {
+                const btn = document.getElementById('btnTasksScrollToggle');
+                const div = document.getElementById('tasksScrollDivider');
+                const tasksSection = document.getElementById('tasks');
+                if (!btn || !div || !tasksSection) return;
+                const isTasksActive = tasksSection.classList.contains('active');
+                if (!isTasksActive) {
+                    btn.style.display = 'none';
+                    div.style.display = 'none';
+                    return;
+                }
+                if (tasksScrollAnimating) return;
+
+                if (window.scrollY > 260) {
+                    btn.style.display = 'flex';
+                    div.style.display = 'block';
+                    btn.classList.remove('is-return');
+                    btn.title = 'Наверх';
+                    btn.setAttribute('aria-label', 'Наверх');
+                    btn.innerHTML = '<svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
+                } else if (savedTasksScrollY > 0) {
+                    btn.style.display = 'flex';
+                    div.style.display = 'block';
+                    btn.classList.add('is-return');
+                    btn.title = 'Вернуться к месту';
+                    btn.setAttribute('aria-label', 'Вернуться к месту');
+                    btn.innerHTML = '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>';
+                } else {
+                    btn.style.display = 'none';
+                    div.style.display = 'none';
+                }
+            }
+
+            window.handleTasksScrollToggle = function() {
+                const btn = document.getElementById('btnTasksScrollToggle');
+                const div = document.getElementById('tasksScrollDivider');
+                if (tasksScrollAnimTimer) { clearTimeout(tasksScrollAnimTimer); tasksScrollAnimTimer = null; }
+                if (window.scrollY > 260) {
+                    savedTasksScrollY = window.scrollY;
+                    tasksScrollAnimating = true;
+                    if (btn && div) {
+                        btn.style.display = 'flex';
+                        div.style.display = 'block';
+                        btn.classList.add('is-return');
+                        btn.title = 'Вернуться к месту';
+                        btn.setAttribute('aria-label', 'Вернуться к месту');
+                        btn.innerHTML = '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>';
+                    }
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    tasksScrollAnimTimer = setTimeout(() => { tasksScrollAnimating = false; updateTasksScrollBtn(); }, 650);
+                } else if (savedTasksScrollY > 0) {
+                    const targetY = savedTasksScrollY;
+                    savedTasksScrollY = 0;
+                    tasksScrollAnimating = true;
+                    window.scrollTo({ top: targetY, behavior: 'smooth' });
+                    tasksScrollAnimTimer = setTimeout(() => { tasksScrollAnimating = false; updateTasksScrollBtn(); }, 650);
+                }
+            };
+
+            window.addEventListener('scroll', updateTasksScrollBtn, { passive: true });
+
             // FRAME-RATE INDEPENDENT CONFETTI CANNON (60Hz / 120Hz ProMotion smooth)
             function launchConfetti() {
                 if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -3628,6 +3708,8 @@
                 }
                 if (tabId === 'srs') renderSRS();
                 if (tabId === 'converter') renderConverter();
+                if (tabId !== 'tasks') savedTasksScrollY = 0;
+                updateTasksScrollBtn();
             };
 
             // ==================== ADAPTIVE LEARNING & PREDICTED SCORE ====================

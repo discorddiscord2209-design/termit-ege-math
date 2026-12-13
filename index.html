@@ -3200,29 +3200,32 @@
         <div class="calc-display" id="calcDisplay">0</div>
         <div class="calc-keys">
             <button type="button" class="calc-btn clear" onclick="calcInput('C')" title="Очистить всё">C</button>
+            <button type="button" class="calc-btn op" onclick="calcInput('(')">(</button>
+            <button type="button" class="calc-btn op" onclick="calcInput(')')">)</button>
             <button type="button" class="calc-btn op" onclick="calcInput('DEL')" title="Стереть">⌫</button>
-            <button type="button" class="calc-btn op" onclick="calcInput('sqrt')">√</button>
-            <button type="button" class="calc-btn op" onclick="calcInput('/')">/</button>
 
             <button type="button" class="calc-btn" onclick="calcInput('7')">7</button>
             <button type="button" class="calc-btn" onclick="calcInput('8')">8</button>
             <button type="button" class="calc-btn" onclick="calcInput('9')">9</button>
-            <button type="button" class="calc-btn op" onclick="calcInput('*')">×</button>
+            <button type="button" class="calc-btn op" onclick="calcInput('/')">/</button>
 
             <button type="button" class="calc-btn" onclick="calcInput('4')">4</button>
             <button type="button" class="calc-btn" onclick="calcInput('5')">5</button>
             <button type="button" class="calc-btn" onclick="calcInput('6')">6</button>
-            <button type="button" class="calc-btn op" onclick="calcInput('-')">−</button>
+            <button type="button" class="calc-btn op" onclick="calcInput('*')">×</button>
 
             <button type="button" class="calc-btn" onclick="calcInput('1')">1</button>
             <button type="button" class="calc-btn" onclick="calcInput('2')">2</button>
             <button type="button" class="calc-btn" onclick="calcInput('3')">3</button>
-            <button type="button" class="calc-btn op" onclick="calcInput('+')">+</button>
+            <button type="button" class="calc-btn op" onclick="calcInput('-')">−</button>
 
             <button type="button" class="calc-btn" onclick="calcInput('0')">0</button>
             <button type="button" class="calc-btn" onclick="calcInput('.')">.</button>
-            <button type="button" class="calc-btn op" onclick="calcInput('sqr')">x²</button>
-            <button type="button" class="calc-btn eq" onclick="calcInput('=')">=</button>
+            <button type="button" class="calc-btn op" onclick="calcInput('sqrt')">√</button>
+            <button type="button" class="calc-btn op" onclick="calcInput('+')">+</button>
+
+            <button type="button" class="calc-btn op" style="grid-column: span 2;" onclick="calcInput('sqr')">x²</button>
+            <button type="button" class="calc-btn eq" style="grid-column: span 2;" onclick="calcInput('=')">=</button>
         </div>
         <div style="font-size: 11px; color: var(--text-muted); margin-top: 10px; text-align: center;">
             В режимах «Спринт» и «Экзамен» калькулятор блокируется по регламенту ЕГЭ.
@@ -6923,7 +6926,7 @@
                     } else if (e.key === 'Enter' || e.key === '=') {
                         e.preventDefault();
                         calcInput('=');
-                    } else if ('0123456789+-*/.'.includes(e.key)) {
+                    } else if ('0123456789+-*/.()'.includes(e.key)) {
                         calcInput(e.key);
                     } else if (e.key.toLowerCase() === 'c') {
                         calcInput('C');
@@ -6955,8 +6958,13 @@
                 if (key === '=') {
                     try {
                         const res = eval(calcExpr.replace(/×/g, '*').replace(/−/g, '-'));
-                        disp.textContent = String(Math.round(res * 10000) / 10000);
-                        calcExpr = String(disp.textContent);
+                        if (typeof res !== 'number' || !Number.isFinite(res)) {
+                            disp.textContent = 'Ошибка';
+                            calcExpr = '';
+                        } else {
+                            disp.textContent = String(Math.round(res * 10000) / 10000);
+                            calcExpr = String(disp.textContent);
+                        }
                     } catch(e) {
                         disp.textContent = 'Ошибка';
                         calcExpr = '';

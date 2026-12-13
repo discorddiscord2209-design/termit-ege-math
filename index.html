@@ -3693,59 +3693,15 @@
                 showToast("Открываем Telegram");
             };
 
-            // WEB AUDIO SYNTHESIZER
-            let audioCtx = null;
-            let soundEnabled = true;
-
-            function initAudio() {
-                if (!audioCtx && typeof AudioContext !== 'undefined') {
-                    audioCtx = new AudioContext();
-                }
-            }
-
-            function playTone(freq, type, duration, gainVal = 0.1) {
-                if (!soundEnabled) return;
-                initAudio();
-                if (!audioCtx) return;
-                try {
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.type = type;
-                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                    gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.start();
-                    osc.stop(audioCtx.currentTime + duration);
-                } catch(e) {}
-            }
-
+            // AUDIO DISABLED (HAPTIC ONLY)
             function playClickSound() {
                 triggerHaptic('light');
-                playTone(650, 'sine', 0.04, 0.04);
             }
             function playSuccessSound() {
                 triggerHaptic('success');
-                playTone(523.25, 'triangle', 0.12, 0.08);
-                setTimeout(() => playTone(659.25, 'triangle', 0.12, 0.08), 80);
-                setTimeout(() => playTone(783.99, 'triangle', 0.22, 0.1), 160);
             }
             function playErrorSound() {
                 triggerHaptic('error');
-                playTone(320, 'sawtooth', 0.12, 0.08);
-                setTimeout(() => playTone(240, 'sawtooth', 0.2, 0.08), 90);
-            }
-
-            // SOUND TOGGLE
-            const soundBtn = document.getElementById('btnToggleSound');
-            if (soundBtn) {
-                soundBtn.addEventListener('click', () => {
-                    soundEnabled = !soundEnabled;
-                    soundBtn.style.opacity = soundEnabled ? '1' : '0.4';
-                    if (soundEnabled) playClickSound();
-                    showToast(soundEnabled ? 'Звуковые эффекты включены' : 'Звук выключен');
-                });
             }
 
 

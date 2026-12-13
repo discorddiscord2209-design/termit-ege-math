@@ -630,7 +630,7 @@
         .profile-ref-track {
             width: 100%;
             height: 6px;
-            border-radius: 999px;
+            border-radius: 4px;
             background: var(--bg-card);
             border: 1px solid var(--border);
             overflow: hidden;
@@ -640,8 +640,8 @@
         .profile-ref-fill {
             height: 100%;
             width: 0%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #1D63ED 0%, #0D9488 100%);
+            border-radius: 4px;
+            background: var(--accent);
             transition: width 0.3s ease;
         }
 
@@ -651,7 +651,7 @@
         }
 
         .btn-invite-pill {
-            border-radius: 999px;
+            border-radius: var(--radius-md);
             background: var(--accent);
             border: 1px solid var(--accent);
             color: #FFFFFF;
@@ -2796,7 +2796,7 @@
                             </div>
                             <strong id="dashUserName" style="font-size: 15.5px; font-weight: 700; color: var(--text-main);">Ученик</strong>
                         </div>
-                        <span class="tag tag-part2" id="subStatusBadge" style="border-radius: 999px; padding: 4px 11px;">Базовый</span>
+                        <span class="tag tag-part2" id="subStatusBadge" style="border-radius: var(--radius-md); padding: 4px 10px;">Базовый</span>
                     </div>
 
                     <div class="profile-ref-box">
@@ -2826,8 +2826,8 @@
                         </div>
                         <div class="profile-stat-card">
                             <div class="profile-stat-head">
-                                <span style="color:var(--warning); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
-                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2.5c.3 3.2-1.8 5.2-3.5 6.8-1.5 1.4-2.5 2.8-2.5 4.7a4.5 4.5 0 0 0 9 0c0-2.6-1.7-4.7-3-6.5-.2 1.6-1.1 2.7-2.2 3.1.8-1.9 2.5-4.3 2.2-8.1z"/></svg>
+                                <span style="width:18px; height:18px; border-radius:50%; background:var(--warning); color:#FFFFFF; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12.8 2c.4 3.5-1.7 5.7-3.6 7.4C7.5 11 6.2 12.7 6.2 15a5.8 5.8 0 0 0 11.6 0c0-3-1.9-5.4-3.4-7.5-.3 1.8-1.3 3-2.6 3.5.9-2.2 2.4-4.9 1-9z"/></svg>
                                 </span>
                                 <span>Серия</span>
                             </div>

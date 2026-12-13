@@ -2985,6 +2985,7 @@
                 <div>— Все <strong>1022 задания ФИПИ</strong> (№1–19) без дневных лимитов</div>
                 <div>— <strong>Подсказки, решения и пошаговый разбор</strong> каждой задачи</div>
                 <div>— <strong>Безлимитный Спринт 1–12</strong> и все варианты КИМ</div>
+                <div>— <strong>Безлимитный ИИ-репетитор</strong> для разбора каждой задачи</div>
             </div>
             <div style="display:flex; flex-direction:column; gap:8px;">
                 <button type="button" class="btn btn-primary btn-full" onclick="openBotForPro()">
@@ -3724,7 +3725,7 @@
                 <div style="flex: 1; min-width: 0;">
                     <div class="ai-greet-bubble">Привет! Давай разберём задачу?</div>
                     <h3 style="font-size: 14px; font-weight: 700; margin: 0; color: var(--text-main); line-height: 1.25;">ИИ-репетитор Термит</h3>
-                    <span class="ai-quota-pill" id="aiQuotaBadge">Базовый: 2 в день</span>
+                    <span class="ai-quota-pill" id="aiQuotaBadge" onclick="if(!state.subscription?.active){ closeAiTutor(); showProModal('ai_limit'); }" style="cursor: pointer;">Базовый: 2 в день (в PRO безлимит)</span>
                 </div>
                 <button type="button" class="icon-btn" onclick="closeAiTutor()" aria-label="Закрыть" style="width: 28px; height: 28px; flex-shrink: 0;">
                     <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -7334,10 +7335,13 @@
                 if (!badge) return;
                 if (pro || state.subscription?.active) {
                     badge.textContent = '✨ PRO — Безлимит';
+                    badge.style.cursor = 'default';
                 } else if (typeof remaining === 'number') {
-                    badge.textContent = `Осталось сегодня: ${remaining} из 2`;
+                    badge.textContent = `Осталось: ${remaining} из 2 (в PRO безлимит)`;
+                    badge.style.cursor = 'pointer';
                 } else {
-                    badge.textContent = 'Базовый: 2 в день';
+                    badge.textContent = 'Базовый: 2 в день (в PRO безлимит)';
+                    badge.style.cursor = 'pointer';
                 }
             }
 

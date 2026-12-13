@@ -3092,6 +3092,9 @@
                 <strong style="font-size: 13.5px; font-weight: 600; color: var(--text-main);">Черновик</strong>
             </div>
             <div style="display: flex; gap: 6px; align-items: center;">
+                <button type="button" class="icon-btn" id="btnPadCalc" onclick="toggleCalculator()" title="Калькулятор" aria-label="Открыть калькулятор" style="width: 28px; height: 28px;">
+                    <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16" y2="18.01"/></svg>
+                </button>
                 <button type="button" class="icon-btn" id="btnPadFullscreen" onclick="toggleScratchpadFullscreen()" title="Развернуть во весь экран" aria-label="На весь экран" style="width: 28px; height: 28px;">
                     <svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
                 </button>
@@ -6132,7 +6135,8 @@
             let padErasing = false;
             let padColor = '#1E3A8A';
             let padLineWidth = 2.8;
-            let padUndoStack = [];
+            let padHistory = [];
+            let activeStroke = null;
             const VIRTUAL_CANVAS_SIZE = 2400;
 
             window.syncScratchpadTheme = function(isLight) {
@@ -6375,38 +6379,25 @@
                 const img = new Image();
                 img.onload = function() {
                     if (!padCtx || !canvas) initScratchCanvas();
-                    savePadState();
-                    
+
                     const wrap = document.getElementById('scratchCanvasWrap');
                     const viewWidth = wrap ? wrap.clientWidth : 480;
                     const viewHeight = wrap ? wrap.clientHeight : 560;
                     const canvasCenterX = (-padPanX + viewWidth / 2) / padZoom;
                     const canvasCenterY = (-padPanY + viewHeight / 2) / padZoom;
-                    
+
                     const naturalRatio = (img.naturalWidth && img.naturalHeight) ? (img.naturalHeight / img.naturalWidth) : (vbH / vbW);
                     const w = 480;
                     const h = Math.round(w * naturalRatio);
                     const x = Math.max(50, Math.min(VIRTUAL_CANVAS_SIZE - w - 50, canvasCenterX - w / 2));
                     const y = Math.max(50, Math.min(VIRTUAL_CANVAS_SIZE - h - 50, canvasCenterY - h / 2));
-                    
-                    padCtx.save();
-                    padCtx.globalCompositeOperation = 'source-over';
-                    padCtx.fillStyle = isLight ? '#F7F7F5' : '#1B1B1A';
-                    if (padCtx.roundRect) {
-                        padCtx.beginPath();
-                        padCtx.roundRect(x - 10, y - 10, w + 20, h + 20, 6);
-                        padCtx.fill();
-                    } else {
-                        padCtx.fillRect(x - 10, y - 10, w + 20, h + 20);
-                    }
-                    padCtx.strokeStyle = isLight ? '#E5E5E0' : '#2C2C29';
-                    padCtx.lineWidth = 1.5;
-                    padCtx.stroke();
-                    
-                    padCtx.drawImage(img, x, y, w, h);
-                    padCtx.restore();
+
+                    const figAction = { type: 'figure', img, x, y, w, h, isLight };
+                    padHistory.push(figAction);
+                    if (padHistory.length > 200) padHistory.shift();
+                    drawPadAction(figAction);
                     if (blobUrlToRevoke) URL.revokeObjectURL(blobUrlToRevoke);
-                    
+
                     playSuccessSound();
                     triggerHaptic('success');
                     showToast("Чертёж перенесён в черновик");
@@ -6436,11 +6427,21 @@
                         return;
                     }
                     if (e.button === 0) {
+                        if (!padCtx) initScratchCanvas();
                         isMouseDown = true;
                         isDrawing = true;
-                        savePadState();
                         const pos = getCanvasPos(e.clientX, e.clientY);
-                        padCtx.globalCompositeOperation = padErasing ? 'destination-out' : 'source-over';
+                        const strokeW = padLineWidth / Math.min(1.5, Math.max(0.7, padZoom * 0.7));
+                        activeStroke = {
+                            type: 'stroke',
+                            color: padColor,
+                            lineWidth: strokeW,
+                            composite: padErasing ? 'destination-out' : 'source-over',
+                            points: [pos]
+                        };
+                        padCtx.globalCompositeOperation = activeStroke.composite;
+                        padCtx.strokeStyle = activeStroke.color;
+                        padCtx.lineWidth = activeStroke.lineWidth;
                         padCtx.beginPath();
                         padCtx.moveTo(pos.x, pos.y);
                     }
@@ -6453,17 +6454,21 @@
                         applyPadTransform();
                         return;
                     }
-                    if (!isDrawing || !isMouseDown) return;
+                    if (!isDrawing || !isMouseDown || !activeStroke) return;
                     const pos = getCanvasPos(e.clientX, e.clientY);
-                    padCtx.strokeStyle = padColor;
-                    padCtx.lineWidth = padLineWidth / Math.min(1.5, Math.max(0.7, padZoom * 0.7));
+                    activeStroke.points.push(pos);
+                    padCtx.strokeStyle = activeStroke.color;
+                    padCtx.lineWidth = activeStroke.lineWidth;
                     padCtx.lineTo(pos.x, pos.y);
                     padCtx.stroke();
                 });
 
                 window.addEventListener('mouseup', () => {
                     isMouseDown = false;
-                    isDrawing = false;
+                    if (isDrawing) {
+                        isDrawing = false;
+                        commitActiveStroke();
+                    }
                     if (padIsPanning) {
                         padIsPanning = false;
                         if (canvas) canvas.style.cursor = padPanMode ? 'grab' : 'crosshair';
@@ -6485,14 +6490,32 @@
                             padPanStartY = e.touches[0].clientY - padPanY;
                             return;
                         }
+                        if (!padCtx) initScratchCanvas();
                         isDrawing = true;
-                        savePadState();
                         const pos = getCanvasPos(e.touches[0].clientX, e.touches[0].clientY);
-                        padCtx.globalCompositeOperation = padErasing ? 'destination-out' : 'source-over';
+                        const strokeW = padLineWidth / Math.min(1.5, Math.max(0.7, padZoom * 0.7));
+                        activeStroke = {
+                            type: 'stroke',
+                            color: padColor,
+                            lineWidth: strokeW,
+                            composite: padErasing ? 'destination-out' : 'source-over',
+                            points: [pos]
+                        };
+                        padCtx.globalCompositeOperation = activeStroke.composite;
+                        padCtx.strokeStyle = activeStroke.color;
+                        padCtx.lineWidth = activeStroke.lineWidth;
                         padCtx.beginPath();
                         padCtx.moveTo(pos.x, pos.y);
                     } else if (e.touches.length >= 2) {
                         e.preventDefault();
+                        if (activeStroke) {
+                            if (activeStroke.points.length > 3) {
+                                commitActiveStroke();
+                            } else {
+                                activeStroke = null;
+                                redrawPadHistory();
+                            }
+                        }
                         isDrawing = false;
                         padIsPanning = false;
                         isPinching = true;
@@ -6565,11 +6588,12 @@
                             applyPadTransform();
                             return;
                         }
-                        if (!isDrawing) return;
+                        if (!isDrawing || !activeStroke) return;
                         e.preventDefault();
                         const pos = getCanvasPos(e.touches[0].clientX, e.touches[0].clientY);
-                        padCtx.strokeStyle = padColor;
-                        padCtx.lineWidth = padLineWidth / Math.min(1.5, Math.max(0.7, padZoom * 0.7));
+                        activeStroke.points.push(pos);
+                        padCtx.strokeStyle = activeStroke.color;
+                        padCtx.lineWidth = activeStroke.lineWidth;
                         padCtx.lineTo(pos.x, pos.y);
                         padCtx.stroke();
                     }
@@ -6577,12 +6601,18 @@
 
                 const endTouchHandler = (e) => {
                     if (e.touches.length === 0) {
-                        isDrawing = false;
+                        if (isDrawing) {
+                            isDrawing = false;
+                            commitActiveStroke();
+                        }
                         isPinching = false;
                         padIsPanning = false;
                         gestureCooldown = Date.now() + 120;
                     } else if (e.touches.length === 1) {
-                        isDrawing = false;
+                        if (isDrawing) {
+                            isDrawing = false;
+                            commitActiveStroke();
+                        }
                         gestureCooldown = Date.now() + 150;
                     }
                 };
@@ -6603,16 +6633,96 @@
                 }
             }
 
-            function savePadState() {
+            function drawPadAction(action) {
+                if (!padCtx || !action) return;
+                if (action.type === 'stroke') {
+                    const pts = action.points;
+                    if (!pts || pts.length === 0) return;
+                    padCtx.save();
+                    padCtx.globalCompositeOperation = action.composite || 'source-over';
+                    padCtx.strokeStyle = action.color;
+                    padCtx.fillStyle = action.color;
+                    padCtx.lineWidth = action.lineWidth;
+                    padCtx.lineCap = 'round';
+                    padCtx.lineJoin = 'round';
+                    if (pts.length === 1) {
+                        padCtx.beginPath();
+                        padCtx.arc(pts[0].x, pts[0].y, Math.max(1, action.lineWidth / 2), 0, Math.PI * 2);
+                        padCtx.fill();
+                    } else {
+                        padCtx.beginPath();
+                        padCtx.moveTo(pts[0].x, pts[0].y);
+                        for (let i = 1; i < pts.length; i++) {
+                            padCtx.lineTo(pts[i].x, pts[i].y);
+                        }
+                        padCtx.stroke();
+                    }
+                    padCtx.restore();
+                } else if (action.type === 'figure' && action.img) {
+                    padCtx.save();
+                    padCtx.globalCompositeOperation = 'source-over';
+                    padCtx.fillStyle = action.isLight ? '#F7F7F5' : '#1B1B1A';
+                    if (padCtx.roundRect) {
+                        padCtx.beginPath();
+                        padCtx.roundRect(action.x - 10, action.y - 10, action.w + 20, action.h + 20, 6);
+                        padCtx.fill();
+                    } else {
+                        padCtx.fillRect(action.x - 10, action.y - 10, action.w + 20, action.h + 20);
+                    }
+                    padCtx.strokeStyle = action.isLight ? '#E5E5E0' : '#2C2C29';
+                    padCtx.lineWidth = 1.5;
+                    padCtx.stroke();
+                    padCtx.drawImage(action.img, action.x, action.y, action.w, action.h);
+                    padCtx.restore();
+                }
+            }
+
+            function redrawPadHistory() {
                 if (!canvas || !padCtx) return;
-                padUndoStack.push(canvas.toDataURL());
-                if (padUndoStack.length > 20) padUndoStack.shift();
+                padCtx.clearRect(0, 0, canvas.width, canvas.height);
+                let startIdx = 0;
+                for (let i = padHistory.length - 1; i >= 0; i--) {
+                    if (padHistory[i].type === 'clear') {
+                        startIdx = i + 1;
+                        break;
+                    }
+                }
+                for (let i = startIdx; i < padHistory.length; i++) {
+                    drawPadAction(padHistory[i]);
+                }
+            }
+
+            function commitActiveStroke() {
+                if (!activeStroke) return;
+                if (activeStroke.points && activeStroke.points.length === 1) {
+                    drawPadAction(activeStroke);
+                }
+                if (activeStroke.points && activeStroke.points.length > 0) {
+                    padHistory.push(activeStroke);
+                    if (padHistory.length > 200) padHistory.shift();
+                }
+                activeStroke = null;
+            }
+
+            function exitPadPanIfActive() {
+                if (padPanMode) {
+                    padPanMode = false;
+                    const panBtn = document.getElementById('btnPadPan');
+                    if (panBtn) {
+                        panBtn.classList.remove('active');
+                        panBtn.style.background = '';
+                        panBtn.style.borderColor = '';
+                        panBtn.style.color = '';
+                    }
+                    if (canvas) canvas.style.cursor = 'crosshair';
+                }
             }
 
             document.querySelectorAll('.tool-color-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.tool-color-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
+                    exitPadPanIfActive();
                     padErasing = false;
                     padColor = btn.getAttribute('data-color');
                     padLineWidth = 2.8;
@@ -6622,6 +6732,7 @@
             const btnEraser = document.getElementById('btnPadEraser');
             if (btnEraser) {
                 btnEraser.addEventListener('click', () => {
+                    exitPadPanIfActive();
                     padErasing = true;
                     padLineWidth = 24;
                     showToast("Ластик");
@@ -6631,6 +6742,7 @@
             const btnPen = document.getElementById('btnPadPen');
             if (btnPen) {
                 btnPen.addEventListener('click', () => {
+                    exitPadPanIfActive();
                     padErasing = false;
                     const activeSw = document.querySelector('.tool-color-btn.active');
                     padColor = activeSw ? activeSw.getAttribute('data-color') : (state.theme === 'dark' ? '#60A5FA' : '#1E3A8A');
@@ -6665,7 +6777,10 @@
             if (btnClear) {
                 btnClear.addEventListener('click', () => {
                     if (padCtx && canvas) {
-                        savePadState();
+                        if (padHistory.length > 0 && padHistory[padHistory.length - 1].type !== 'clear') {
+                            padHistory.push({ type: 'clear' });
+                            if (padHistory.length > 200) padHistory.shift();
+                        }
                         padCtx.clearRect(0, 0, canvas.width, canvas.height);
                         showToast("Черновик очищен");
                     }
@@ -6675,15 +6790,14 @@
             const btnUndo = document.getElementById('btnPadUndo');
             if (btnUndo) {
                 btnUndo.addEventListener('click', () => {
-                    if (padUndoStack.length > 0 && padCtx && canvas) {
-                        const prev = padUndoStack.pop();
-                        const img = new Image();
-                        img.src = prev;
-                        img.onload = () => {
-                            padCtx.clearRect(0, 0, canvas.width, canvas.height);
-                            padCtx.drawImage(img, 0, 0);
-                        };
+                    if (!padCtx || !canvas) return;
+                    if (activeStroke) activeStroke = null;
+                    if (padHistory.length === 0) {
+                        showToast("Нечего отменять");
+                        return;
                     }
+                    padHistory.pop();
+                    redrawPadHistory();
                 });
             }
             // ==================== CALCULATOR WITH EXAM AUTO-LOCK ====================

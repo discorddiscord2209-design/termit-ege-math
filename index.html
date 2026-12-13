@@ -2630,6 +2630,45 @@
         .formula-table th:last-child,
         .formula-table td:last-child { border-right: none; }
 
+        /* AI TUTOR MODAL */
+        .ai-preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .ai-response-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            font-size: 14px;
+            line-height: 1.55;
+            color: var(--text-main);
+            min-height: 110px;
+            max-height: 44vh;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .ai-ask-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .ai-ask-row input {
+            flex: 1;
+            min-width: 0;
+            height: 38px;
+            padding: 0 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-strong);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 13.5px;
+            font-family: inherit;
+        }
+
         /* TOAST NOTIFICATION */
         .toast-glass {
             position: fixed;
@@ -3538,6 +3577,37 @@
                         <div class="formula-code"><span class="formula-math">Долг → Долг · (1 + r/100) → Минус платёж X<sub>k</sub> → Остаток</span></div>
                         <div class="formula-code"><span class="formula-math">X<sub>k</sub> = (D<sub>k−1</sub> − D<sub>k</sub>) + D<sub>k−1</sub> · <span class="mfrac"><span class="mfrac-num">r</span><span class="mfrac-den">100</span></span></span></div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI TUTOR MODAL -->
+    <div class="modal-overlay" id="aiModal">
+        <div class="modal-glass" style="max-width: 520px;">
+            <div class="modal-header">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <h3 style="font-size: 15px; font-weight: 700; margin:0;">ИИ-репетитор</h3>
+                    <span class="badge" id="aiQuotaBadge" style="font-size:11.5px; padding:3px 9px;">Базовый: 2 в день</span>
+                </div>
+                <button type="button" class="icon-btn" onclick="closeAiTutor()" aria-label="Закрыть" style="width: 28px; height: 28px;">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div style="padding: 14px 16px; overflow-y: auto; max-height: 82vh;">
+                <div id="aiTaskPreview" style="font-size: 12.5px; color: var(--text-sub); background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 11px; margin-bottom: 10px; line-height: 1.4;"></div>
+                <div class="ai-preset-row">
+                    <button type="button" class="btn btn-primary" onclick="requestAiExplain('simple')" style="font-size: 12.5px; padding: 6px 11px;">Объяснить с нуля</button>
+                    <button type="button" class="btn" onclick="requestAiExplain('why_step')" style="font-size: 12.5px; padding: 6px 11px;">Откуда шаги?</button>
+                    <button type="button" class="btn" onclick="requestAiExplain('traps')" style="font-size: 12.5px; padding: 6px 11px;">Где ловушка?</button>
+                </div>
+                <div class="ai-response-box" id="aiResponseBox">Нажмите кнопку выше или задайте свой вопрос ниже — ИИ объяснит задачу максимально простыми словами.</div>
+                <div id="aiLimitCta" style="display: none; margin-top: 10px;">
+                    <button type="button" class="btn btn-primary btn-full" onclick="closeAiTutor(); showProModal('ai_limit');">Открыть безлимитный ИИ в PRO</button>
+                </div>
+                <div class="ai-ask-row">
+                    <input type="text" id="aiQuestionInput" maxlength="400" placeholder="Свой вопрос (напр. почему здесь минус?)" onkeydown="if(event.key==='Enter') submitAiQuestion()" />
+                    <button type="button" class="btn btn-primary" onclick="submitAiQuestion()" style="height: 38px; padding: 0 14px;">Спросить</button>
                 </div>
             </div>
         </div>
@@ -4925,6 +4995,7 @@
                                 <button type="button" class="btn" onclick="toggleHint(${t.id})">Подсказка</button>
                                 <button type="button" class="btn" onclick="toggleSolution(${t.id})">Решение</button>
                                 <button type="button" class="btn" onclick="toggleStepSolver(${t.id})">По шагам</button>
+                                <button type="button" class="btn" onclick="openAiTutor(${t.id})">✨ ИИ-разбор</button>
                             </div>
 
                             <div id="part2VerifyResult-${t.id}" class="part2-verify-result"></div>
@@ -4966,6 +5037,7 @@
                             <button type="button" class="btn" onclick="toggleStepSolver(${t.id})">По шагам</button>
                             <button type="button" class="btn" onclick="toggleHint(${t.id})">Подсказка</button>
                             <button type="button" class="btn" onclick="toggleSolution(${t.id})">Решение</button>
+                            <button type="button" class="btn" onclick="openAiTutor(${t.id})">✨ ИИ-разбор</button>
                             <button type="button" class="btn" onclick="addCurrentToSRS(${t.id})">В повтор</button>
                             ${t.yt ? `<a href="${t.yt}" target="_blank" rel="noopener" class="btn">Видеоразбор</a>` : ''}
                         </div>` : ''}
@@ -7100,6 +7172,167 @@
                     });
                 });
             });
+
+            // ==================== AI TUTOR (CLOUDFLARE WORKERS AI + D1 CACHE) ====================
+            const AI_EXPLAIN_URL = 'https://termit-ege-bot.termit-ege-2026.workers.dev/api/ai/explain';
+            const AI_STATUS_URL = 'https://termit-ege-bot.termit-ege-2026.workers.dev/api/ai/status';
+            let currentAiTaskId = null;
+            let aiBusy = false;
+            const aiSessionCache = {};
+
+            function updateAiQuotaBadge(pro, remaining) {
+                const badge = document.getElementById('aiQuotaBadge');
+                if (!badge) return;
+                if (pro || state.subscription?.active) {
+                    badge.textContent = 'PRO — Безлимит';
+                    badge.style.color = 'var(--success)';
+                } else if (typeof remaining === 'number') {
+                    badge.textContent = `Осталось сегодня: ${remaining} из 2`;
+                    badge.style.color = remaining > 0 ? 'var(--accent-text)' : 'var(--danger)';
+                } else {
+                    badge.textContent = 'Базовый: 2 в день';
+                    badge.style.color = 'var(--text-sub)';
+                }
+            }
+
+            function formatAiResponseHtml(rawText) {
+                let safe = escapeHTML(String(rawText || '').trim());
+                safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+                safe = safe.replace(/^(Суть задачи:|Пошаговое решение:|На что обратить внимание:|Ответ:)/gm, '<strong>$1</strong>');
+                return safe.replace(/\n/g, '<br>');
+            }
+
+            window.openAiTutor = function(taskId) {
+                playClickSound();
+                const t = FIPI_TASKS.find(x => x.id === taskId);
+                if (!t) return;
+                currentAiTaskId = taskId;
+
+                const preview = document.getElementById('aiTaskPreview');
+                if (preview) {
+                    const shortText = String(t.text || '').replace(/<[^>]+>/g, '');
+                    preview.textContent = `№${t.num}: ${shortText.length > 160 ? shortText.slice(0, 160) + '…' : shortText}`;
+                }
+                const limitCta = document.getElementById('aiLimitCta');
+                if (limitCta) limitCta.style.display = 'none';
+                const inp = document.getElementById('aiQuestionInput');
+                if (inp) inp.value = '';
+
+                const cachedSimple = aiSessionCache[`${taskId}:simple`];
+                const box = document.getElementById('aiResponseBox');
+                if (box) {
+                    box.innerHTML = cachedSimple
+                        ? formatAiResponseHtml(cachedSimple)
+                        : 'Нажмите <strong>«Объяснить с нуля»</strong> или задайте свой вопрос ниже — ИИ разберёт задачу максимально простым языком.';
+                }
+                updateAiQuotaBadge(Boolean(state.subscription?.active), null);
+
+                const modal = document.getElementById('aiModal');
+                if (modal) modal.classList.add('open');
+
+                const tgInit = (typeof tg !== 'undefined' && tg && tg.initData) ? tg.initData : '';
+                if (tgInit) {
+                    fetch(AI_STATUS_URL, { headers: { 'X-Tg-Init-Data': tgInit } })
+                        .then(r => r.json())
+                        .then(d => {
+                            if (d && d.ok) updateAiQuotaBadge(d.pro, d.remaining);
+                        })
+                        .catch(() => {});
+                }
+            };
+
+            window.closeAiTutor = function() {
+                const modal = document.getElementById('aiModal');
+                if (modal) modal.classList.remove('open');
+            };
+
+            const aiModalEl = document.getElementById('aiModal');
+            if (aiModalEl) {
+                aiModalEl.addEventListener('click', (e) => {
+                    if (e.target === aiModalEl) closeAiTutor();
+                });
+            }
+
+            window.submitAiQuestion = function() {
+                const inp = document.getElementById('aiQuestionInput');
+                const q = inp ? inp.value.trim() : '';
+                if (!q) {
+                    showToast('Введите вопрос по задаче');
+                    return;
+                }
+                requestAiExplain('simple', q);
+            };
+
+            window.requestAiExplain = async function(mode = 'simple', customQuestion = '') {
+                if (aiBusy || !currentAiTaskId) return;
+                const t = FIPI_TASKS.find(x => x.id === currentAiTaskId);
+                if (!t) return;
+
+                const cacheKey = !customQuestion ? `${t.id}:${mode}` : '';
+                const box = document.getElementById('aiResponseBox');
+                const limitCta = document.getElementById('aiLimitCta');
+                if (limitCta) limitCta.style.display = 'none';
+
+                if (cacheKey && aiSessionCache[cacheKey]) {
+                    if (box) box.innerHTML = formatAiResponseHtml(aiSessionCache[cacheKey]);
+                    return;
+                }
+
+                const tgInit = (typeof tg !== 'undefined' && tg && tg.initData) ? tg.initData : '';
+                if (!tgInit) {
+                    if (box) box.innerHTML = 'ИИ-репетитор работает при запуске приложения внутри Telegram-бота <strong>@Terrmitege_bot</strong>.';
+                    return;
+                }
+
+                aiBusy = true;
+                if (box) box.innerHTML = 'Готовлю простое и подробное объяснение…';
+
+                try {
+                    const res = await fetch(AI_EXPLAIN_URL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-Tg-Init-Data': tgInit,
+                        },
+                        body: JSON.stringify({
+                            mode,
+                            question: customQuestion,
+                            task: {
+                                id: t.id,
+                                num: t.num,
+                                topic: t.topic,
+                                text: String(t.text || '').replace(/<[^>]+>/g, ''),
+                                hint: String(t.hint || '').replace(/<[^>]+>/g, ''),
+                                trap: String(t.trap || '').replace(/<[^>]+>/g, ''),
+                                solution: String(t.solution || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''),
+                                answer: t.answer,
+                            },
+                        }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.ok) {
+                        if (data.error === 'base_limit') {
+                            updateAiQuotaBadge(false, 0);
+                            if (box) box.innerHTML = escapeHTML(data.message || 'Дневной лимит (2 разбора) исчерпан.');
+                            if (limitCta) limitCta.style.display = 'block';
+                        } else {
+                            if (box) box.innerHTML = escapeHTML(data.message || 'Не удалось получить разбор. Попробуйте ещё раз.');
+                        }
+                        return;
+                    }
+                    if (cacheKey) aiSessionCache[cacheKey] = data.answer;
+                    if (box) box.innerHTML = formatAiResponseHtml(data.answer);
+                    updateAiQuotaBadge(data.pro, data.remaining);
+                    if (customQuestion) {
+                        const inp = document.getElementById('aiQuestionInput');
+                        if (inp) inp.value = '';
+                    }
+                } catch (e) {
+                    if (box) box.innerHTML = 'Ошибка соединения с сервером. Проверьте интернет и попробуйте снова.';
+                } finally {
+                    aiBusy = false;
+                }
+            };
 
             // Listeners for bottom navigation dock
             document.querySelectorAll('.nav-tab-btn').forEach(btn => {

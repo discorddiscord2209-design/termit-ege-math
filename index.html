@@ -2519,26 +2519,99 @@
 
         .formula-card h4 {
             color: var(--text-main);
-            margin-bottom: 8px;
-            font-size: 13px;
-            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 700;
         }
 
         .formula-code {
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background: var(--bg-card);
             border: 1px solid var(--border);
-            border-left: 2px solid var(--accent);
-            padding: 6px 9px;
-            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--accent);
+            padding: 9px 12px;
+            border-radius: var(--radius-md);
             color: var(--text-main);
-            display: block;
-            margin: 5px 0;
-            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 6px 0;
+            font-size: 14.5px;
+            font-weight: 600;
             line-height: 1.5;
             white-space: normal;
             overflow-wrap: anywhere;
         }
+
+        .formula-math {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .formula-note {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-sub);
+        }
+
+        .mfrac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            line-height: 1.15;
+            margin: 0 3px;
+            font-size: 0.88em;
+        }
+
+        .mfrac-num {
+            padding: 0 5px 2px;
+            border-bottom: 1.5px solid currentColor;
+            text-align: center;
+        }
+
+        .mfrac-den {
+            padding: 2px 5px 0;
+            text-align: center;
+        }
+
+        .formula-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            font-size: 13.5px;
+        }
+
+        .formula-table th,
+        .formula-table td {
+            padding: 8px 6px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+        }
+
+        .formula-table th {
+            background: var(--bg-subtle);
+            color: var(--text-sub);
+            font-weight: 600;
+            font-size: 12.5px;
+        }
+
+        .formula-table td {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .formula-table tr:last-child td { border-bottom: none; }
+        .formula-table th:last-child,
+        .formula-table td:last-child { border-right: none; }
 
         /* TOAST NOTIFICATION */
         .toast-glass {
@@ -3250,41 +3323,68 @@
                     <div class="formula-grid">
                         <div class="formula-card">
                             <h4>Основные тождества</h4>
-                            <span class="formula-code">sin² α + cos² α = 1</span>
-                            <span class="formula-code">tg α = sin α / cos α,  ctg α = cos α / sin α</span>
-                            <span class="formula-code">tg α · ctg α = 1</span>
-                            <span class="formula-code">1 + tg² α = 1 / cos² α</span>
-                            <span class="formula-code">1 + ctg² α = 1 / sin² α</span>
+                            <div class="formula-code"><span class="formula-math">sin²α + cos²α = 1</span></div>
+                            <div class="formula-code"><span class="formula-math">tg α = <span class="mfrac"><span class="mfrac-num">sin α</span><span class="mfrac-den">cos α</span></span></span></div>
+                            <div class="formula-code"><span class="formula-math">ctg α = <span class="mfrac"><span class="mfrac-num">cos α</span><span class="mfrac-den">sin α</span></span></span></div>
+                            <div class="formula-code"><span class="formula-math">tg α · ctg α = 1</span></div>
+                            <div class="formula-code"><span class="formula-math">1 + tg²α = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">cos²α</span></span></span></div>
+                            <div class="formula-code"><span class="formula-math">1 + ctg²α = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">sin²α</span></span></span></div>
                         </div>
                         <div class="formula-card">
                             <h4>Формулы двойного угла</h4>
-                            <span class="formula-code">sin 2α = 2 · sin α · cos α</span>
-                            <span class="formula-code">cos 2α = cos² α − sin² α</span>
-                            <span class="formula-code">cos 2α = 2 cos² α − 1</span>
-                            <span class="formula-code">cos 2α = 1 − 2 sin² α</span>
-                            <span class="formula-code">tg 2α = (2 tg α) / (1 − tg² α)</span>
+                            <div class="formula-code"><span class="formula-math">sin 2α = 2 sin α · cos α</span></div>
+                            <div class="formula-code"><span class="formula-math">cos 2α = cos²α − sin²α</span></div>
+                            <div class="formula-code"><span class="formula-math">cos 2α = 2 cos²α − 1</span></div>
+                            <div class="formula-code"><span class="formula-math">cos 2α = 1 − 2 sin²α</span></div>
+                            <div class="formula-code"><span class="formula-math">tg 2α = <span class="mfrac"><span class="mfrac-num">2 tg α</span><span class="mfrac-den">1 − tg²α</span></span></span></div>
                         </div>
                     </div>
                     <div class="formula-grid">
                         <div class="formula-card">
                             <h4>Формулы приведения</h4>
-                            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
-                                Если угол содержит π/2 или 3π/2 (вертикальная ось) — функция <strong>МЕНЯЕТСЯ</strong> на кофункцию.<br>
-                                Если π или 2π (горизонтальная ось) — <strong>НЕ МЕНЯЕТСЯ</strong>.<br>
-                                Знак определяется по четверти исходной функции.
+                            <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 8px; line-height: 1.45;">
+                                Если в угле <b>π/2</b> или <b>3π/2</b> — функция <b>меняется</b> на кофункцию.<br>
+                                Если <b>π</b> или <b>2π</b> — <b>не меняется</b>. Знак берём по исходной четверти.
                             </p>
-                            <span class="formula-code">sin(π − α) = sin α</span>
-                            <span class="formula-code">cos(π − α) = −cos α</span>
-                            <span class="formula-code">sin(π/2 − α) = cos α</span>
-                            <span class="formula-code">cos(π/2 − α) = sin α</span>
-                            <span class="formula-code">tg(π + α) = tg α</span>
+                            <div class="formula-code"><span class="formula-math">sin(π − α) = sin α</span></div>
+                            <div class="formula-code"><span class="formula-math">cos(π − α) = −cos α</span></div>
+                            <div class="formula-code"><span class="formula-math">sin(<span class="mfrac"><span class="mfrac-num">π</span><span class="mfrac-den">2</span></span> − α) = cos α</span></div>
+                            <div class="formula-code"><span class="formula-math">cos(<span class="mfrac"><span class="mfrac-num">π</span><span class="mfrac-den">2</span></span> − α) = sin α</span></div>
+                            <div class="formula-code"><span class="formula-math">tg(π + α) = tg α</span></div>
                         </div>
                         <div class="formula-card">
                             <h4>Табличные значения</h4>
-                            <span class="formula-code">sin 30° = 1/2,  cos 30° = √3/2,  tg 30° = 1/√3</span>
-                            <span class="formula-code">sin 45° = √2/2, cos 45° = √2/2, tg 45° = 1</span>
-                            <span class="formula-code">sin 60° = √3/2, cos 60° = 1/2,  tg 60° = √3</span>
-                            <span class="formula-code">sin 90° = 1,   cos 90° = 0,    tg 90° — не сущ.</span>
+                            <table class="formula-table">
+                                <thead>
+                                    <tr><th>Угол</th><th>sin</th><th>cos</th><th>tg</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>30°</td>
+                                        <td><span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">2</span></span></td>
+                                        <td><span class="mfrac"><span class="mfrac-num">√3</span><span class="mfrac-den">2</span></span></td>
+                                        <td><span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">√3</span></span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>45°</td>
+                                        <td><span class="mfrac"><span class="mfrac-num">√2</span><span class="mfrac-den">2</span></span></td>
+                                        <td><span class="mfrac"><span class="mfrac-num">√2</span><span class="mfrac-den">2</span></span></td>
+                                        <td>1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>60°</td>
+                                        <td><span class="mfrac"><span class="mfrac-num">√3</span><span class="mfrac-den">2</span></span></td>
+                                        <td><span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">2</span></span></td>
+                                        <td>√3</td>
+                                    </tr>
+                                    <tr>
+                                        <td>90°</td>
+                                        <td>1</td>
+                                        <td>0</td>
+                                        <td>—</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 </div>
@@ -3294,33 +3394,34 @@
                     <div class="formula-grid">
                         <div class="formula-card">
                             <h4>Площади треугольника</h4>
-                            <span class="formula-code">S = 1/2 · a · h_a</span>
-                            <span class="formula-code">S = 1/2 · a · b · sin γ</span>
-                            <span class="formula-code">S = √(p(p − a)(p − b)(p − c)), где p = (a+b+c)/2</span>
-                            <span class="formula-code">S = p · r  (через вписанную окружность)</span>
-                            <span class="formula-code">S = (a · b · c) / (4R)  (через описанную)</span>
+                            <div class="formula-code"><span class="formula-math">S = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">2</span></span> · a · h<sub>a</sub></span><span class="formula-note">через высоту</span></div>
+                            <div class="formula-code"><span class="formula-math">S = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">2</span></span> · a · b · sin γ</span><span class="formula-note">через угол</span></div>
+                            <div class="formula-code"><span class="formula-math">S = √(p(p − a)(p − b)(p − c))</span><span class="formula-note">p = (a+b+c)/2</span></div>
+                            <div class="formula-code"><span class="formula-math">S = p · r</span><span class="formula-note">вписанная окр.</span></div>
+                            <div class="formula-code"><span class="formula-math">S = <span class="mfrac"><span class="mfrac-num">a · b · c</span><span class="mfrac-den">4R</span></span></span><span class="formula-note">описанная окр.</span></div>
                         </div>
                         <div class="formula-card">
                             <h4>Теоремы синусов и косинусов</h4>
-                            <span class="formula-code">a / sin A = b / sin B = c / sin C = 2R</span>
-                            <span class="formula-code">a² = b² + c² − 2bc · cos A</span>
-                            <span class="formula-code">cos A = (b² + c² − a²) / (2bc)</span>
+                            <div class="formula-code"><span class="formula-math"><span class="mfrac"><span class="mfrac-num">a</span><span class="mfrac-den">sin A</span></span> = <span class="mfrac"><span class="mfrac-num">b</span><span class="mfrac-den">sin B</span></span> = <span class="mfrac"><span class="mfrac-num">c</span><span class="mfrac-den">sin C</span></span> = 2R</span></div>
+                            <div class="formula-code"><span class="formula-math">a² = b² + c² − 2bc · cos A</span></div>
+                            <div class="formula-code"><span class="formula-math">cos A = <span class="mfrac"><span class="mfrac-num">b² + c² − a²</span><span class="mfrac-den">2bc</span></span></span></div>
                         </div>
                     </div>
                     <div class="formula-grid">
                         <div class="formula-card">
                             <h4>Стереометрия: объёмы и площади</h4>
-                            <span class="formula-code">V(призма, цилиндр) = S_осн · h</span>
-                            <span class="formula-code">V(пирамида, конус) = 1/3 · S_осн · h</span>
-                            <span class="formula-code">V(шар) = 4/3 · πR³,   S(сфера) = 4πR²</span>
-                            <span class="formula-code">S_бок(конус) = πRl,  S_бок(цилиндр) = 2πRh</span>
+                            <div class="formula-code"><span class="formula-math">V = S<sub>осн</sub> · h</span><span class="formula-note">призма, цилиндр</span></div>
+                            <div class="formula-code"><span class="formula-math">V = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">3</span></span> · S<sub>осн</sub> · h</span><span class="formula-note">пирамида, конус</span></div>
+                            <div class="formula-code"><span class="formula-math">V<sub>шар</sub> = <span class="mfrac"><span class="mfrac-num">4</span><span class="mfrac-den">3</span></span> πR³</span><span class="formula-note">S<sub>сф</sub> = 4πR²</span></div>
+                            <div class="formula-code"><span class="formula-math">S<sub>бок</sub> = πRl</span><span class="formula-note">конус</span></div>
+                            <div class="formula-code"><span class="formula-math">S<sub>бок</sub> = 2πRh</span><span class="formula-note">цилиндр</span></div>
                         </div>
                         <div class="formula-card">
                             <h4>Векторы на плоскости (№2)</h4>
-                            <span class="formula-code">a · b = x₁x₂ + y₁y₂  (скалярное произведение)</span>
-                            <span class="formula-code">|a| = √(x² + y²)  (длина вектора)</span>
-                            <span class="formula-code">cos θ = (x₁x₂ + y₁y₂) / (|a| · |b|)</span>
-                            <span class="formula-code">a ⊥ b ⇔ x₁x₂ + y₁y₂ = 0  (перпендикулярность)</span>
+                            <div class="formula-code"><span class="formula-math">a⃗ · b⃗ = x₁x₂ + y₁y₂</span><span class="formula-note">скалярное произв.</span></div>
+                            <div class="formula-code"><span class="formula-math">|a⃗| = √(x² + y²)</span><span class="formula-note">длина вектора</span></div>
+                            <div class="formula-code"><span class="formula-math">cos θ = <span class="mfrac"><span class="mfrac-num">x₁x₂ + y₁y₂</span><span class="mfrac-den">|a⃗| · |b⃗|</span></span></span><span class="formula-note">угол</span></div>
+                            <div class="formula-code"><span class="formula-math">a⃗ ⊥ b⃗ ⇔ x₁x₂ + y₁y₂ = 0</span><span class="formula-note">перпендикуляр</span></div>
                         </div>
                     </div>
                 </div>
@@ -3330,37 +3431,36 @@
                     <div class="formula-grid">
                         <div class="formula-card">
                             <h4>Таблица производных</h4>
-                            <span class="formula-code">(xⁿ)' = n · xⁿ⁻¹,  (c)' = 0</span>
-                            <span class="formula-code">(√x)' = 1 / (2√x)</span>
-                            <span class="formula-code">(eˣ)' = eˣ,  (aˣ)' = aˣ · ln a</span>
-                            <span class="formula-code">(ln x)' = 1 / x,  (log_a x)' = 1 / (x · ln a)</span>
-                            <span class="formula-code">(sin x)' = cos x,  (cos x)' = −sin x</span>
-                            <span class="formula-code">(tg x)' = 1 / cos² x</span>
+                            <div class="formula-code"><span class="formula-math">(xⁿ)′ = n · xⁿ⁻¹</span><span class="formula-note">(c)′ = 0</span></div>
+                            <div class="formula-code"><span class="formula-math">(√x)′ = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">2√x</span></span></span></div>
+                            <div class="formula-code"><span class="formula-math">(eˣ)′ = eˣ</span><span class="formula-note">(aˣ)′ = aˣ · ln a</span></div>
+                            <div class="formula-code"><span class="formula-math">(ln x)′ = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">x</span></span></span><span class="formula-note">(log<sub>a</sub> x)′ = 1 / (x ln a)</span></div>
+                            <div class="formula-code"><span class="formula-math">(sin x)′ = cos x</span><span class="formula-note">(cos x)′ = −sin x</span></div>
+                            <div class="formula-code"><span class="formula-math">(tg x)′ = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">cos²x</span></span></span></div>
                         </div>
                         <div class="formula-card">
                             <h4>Правила дифференцирования</h4>
-                            <span class="formula-code">(u ± v)' = u' ± v'</span>
-                            <span class="formula-code">(u · v)' = u'v + uv'</span>
-                            <span class="formula-code">(u / v)' = (u'v − uv') / v²</span>
-                            <span class="formula-code">(c · u)' = c · u'</span>
-                            <span class="formula-code">(f(g(x)))' = f'(g(x)) · g'(x)</span>
+                            <div class="formula-code"><span class="formula-math">(u ± v)′ = u′ ± v′</span></div>
+                            <div class="formula-code"><span class="formula-math">(u · v)′ = u′v + uv′</span></div>
+                            <div class="formula-code"><span class="formula-math">(<span class="mfrac"><span class="mfrac-num">u</span><span class="mfrac-den">v</span></span>)′ = <span class="mfrac"><span class="mfrac-num">u′v − uv′</span><span class="mfrac-den">v²</span></span></span></div>
+                            <div class="formula-code"><span class="formula-math">(c · u)′ = c · u′</span></div>
+                            <div class="formula-code"><span class="formula-math">(f(g(x)))′ = f′(g(x)) · g′(x)</span></div>
                         </div>
                     </div>
                     <div class="formula-grid">
                         <div class="formula-card">
                             <h4>Геометрический и физический смысл</h4>
-                            <span class="formula-code">k = f'(x₀) = tg α  (угловой наклон касательной)</span>
-                            <span class="formula-code">y = f(x₀) + f'(x₀) · (x − x₀)  (уравнение касательной)</span>
-                            <span class="formula-code">v(t) = x'(t)  (скорость точки)</span>
-                            <span class="formula-code">a(t) = v'(t) = x''(t)  (ускорение точки)</span>
+                            <div class="formula-code"><span class="formula-math">k = f′(x₀) = tg α</span><span class="formula-note">наклон касательной</span></div>
+                            <div class="formula-code"><span class="formula-math">y = f(x₀) + f′(x₀)(x − x₀)</span><span class="formula-note">касательная</span></div>
+                            <div class="formula-code"><span class="formula-math">v(t) = x′(t)</span><span class="formula-note">скорость</span></div>
+                            <div class="formula-code"><span class="formula-math">a(t) = v′(t) = x″(t)</span><span class="formula-note">ускорение</span></div>
                         </div>
                         <div class="formula-card">
                             <h4>Исследование функций и интеграл</h4>
-                            <span class="formula-code">f'(x) > 0 ⇒ функция возрастает</span>
-                            <span class="formula-code">f'(x) < 0 ⇒ функция убывает</span>
-                            <span class="formula-code">Смена знака производной '+' на '−' ⇒ Максимум</span>
-                            <span class="formula-code">Смена знака производной '−' на '+' ⇒ Минимум</span>
-                            <span class="formula-code">S = ∫ [a, b] f(x) dx = F(b) − F(a)  (Ньютон-Лейбниц)</span>
+                            <div class="formula-code"><span class="formula-math">f′(x) &gt; 0 ⇒ возрастает</span></div>
+                            <div class="formula-code"><span class="formula-math">f′(x) &lt; 0 ⇒ убывает</span></div>
+                            <div class="formula-code"><span class="formula-math">+ → − ⇒ максимум</span><span class="formula-note">− → + ⇒ минимум</span></div>
+                            <div class="formula-code"><span class="formula-math">S = ∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)</span></div>
                         </div>
                     </div>
                 </div>
@@ -3370,28 +3470,30 @@
                     <div class="formula-grid">
                         <div class="formula-card">
                             <h4>Свойства степеней</h4>
-                            <span class="formula-code">aˣ · aʸ = aˣ⁺ʸ,   aˣ / aʸ = aˣ⁻ʸ</span>
-                            <span class="formula-code">(aˣ)ʸ = aˣʸ,   (ab)ˣ = aˣ · bˣ</span>
-                            <span class="formula-code">a⁻ˣ = 1 / aˣ,   a^(m/n) = ⁿ√(aᵐ)</span>
+                            <div class="formula-code"><span class="formula-math">aˣ · aʸ = aˣ⁺ʸ</span></div>
+                            <div class="formula-code"><span class="formula-math"><span class="mfrac"><span class="mfrac-num">aˣ</span><span class="mfrac-den">aʸ</span></span> = aˣ⁻ʸ</span></div>
+                            <div class="formula-code"><span class="formula-math">(aˣ)ʸ = aˣʸ</span><span class="formula-note">(ab)ˣ = aˣ · bˣ</span></div>
+                            <div class="formula-code"><span class="formula-math">a⁻ˣ = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">aˣ</span></span></span></div>
+                            <div class="formula-code"><span class="formula-math">a<sup>m/n</sup> = <sup>n</sup>√(a<sup>m</sup>)</span></div>
                         </div>
                         <div class="formula-card">
                             <h4>Свойства логарифмов</h4>
-                            <span class="formula-code">log_a(x · y) = log_a x + log_a y</span>
-                            <span class="formula-code">log_a(x / y) = log_a x − log_a y</span>
-                            <span class="formula-code">log_a(xᵏ) = k · log_a x</span>
-                            <span class="formula-code">log_(aᵐ)(x) = (1/m) · log_a x</span>
-                            <span class="formula-code">log_a b = (log_c b) / (log_c a)</span>
+                            <div class="formula-code"><span class="formula-math">log<sub>a</sub>(x · y) = log<sub>a</sub> x + log<sub>a</sub> y</span></div>
+                            <div class="formula-code"><span class="formula-math">log<sub>a</sub>(<span class="mfrac"><span class="mfrac-num">x</span><span class="mfrac-den">y</span></span>) = log<sub>a</sub> x − log<sub>a</sub> y</span></div>
+                            <div class="formula-code"><span class="formula-math">log<sub>a</sub>(x<sup>k</sup>) = k · log<sub>a</sub> x</span></div>
+                            <div class="formula-code"><span class="formula-math">log<sub>a<sup>m</sup></sub> x = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">m</span></span> · log<sub>a</sub> x</span></div>
+                            <div class="formula-code"><span class="formula-math">log<sub>a</sub> b = <span class="mfrac"><span class="mfrac-num">log<sub>c</sub> b</span><span class="mfrac-den">log<sub>c</sub> a</span></span></span></div>
                         </div>
                     </div>
                     <div class="formula-card">
                         <h4>Метод рационализации (№15)</h4>
-                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 6px;">
-                            На ОДЗ (f > 0, g > 0, a > 0, a ≠ 1) разности заменяются на произведения:
+                        <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 8px;">
+                            На ОДЗ (f &gt; 0, g &gt; 0, a &gt; 0, a ≠ 1) разность заменяется на произведение:
                         </p>
-                        <span class="formula-code">log_a f − log_a g  ⟺  (a − 1)(f − g)</span>
-                        <span class="formula-code">log_a f  ⟺  (a − 1)(f − 1)</span>
-                        <span class="formula-code">aᶠ − aᵍ  ⟺  (a − 1)(f − g)</span>
-                        <span class="formula-code">|f| − |g|  ⟺  (f − g)(f + g)</span>
+                        <div class="formula-code"><span class="formula-math">log<sub>a</sub> f − log<sub>a</sub> g ⟺ (a − 1)(f − g)</span></div>
+                        <div class="formula-code"><span class="formula-math">log<sub>a</sub> f ⟺ (a − 1)(f − 1)</span></div>
+                        <div class="formula-code"><span class="formula-math">a<sup>f</sup> − a<sup>g</sup> ⟺ (a − 1)(f − g)</span></div>
+                        <div class="formula-code"><span class="formula-math">|f| − |g| ⟺ (f − g)(f + g)</span></div>
                     </div>
                 </div>
 
@@ -3399,25 +3501,25 @@
                 <div id="f-econ" class="formula-pane" style="display:none;">
                     <div class="formula-grid">
                         <div class="formula-card">
-                            <h4>Аннуитетный платёж</h4>
-                            <span class="formula-code">k = 1 + r / 100  (коэффициент роста долга)</span>
-                            <span class="formula-code">X = S · (kⁿ · (k − 1)) / (kⁿ − 1)  (размер платежа)</span>
-                            <span class="formula-code">Переплата банку: n · X − S</span>
+                            <h4>Аннуитетный платёж (равные платежи)</h4>
+                            <div class="formula-code"><span class="formula-math">k = 1 + <span class="mfrac"><span class="mfrac-num">r</span><span class="mfrac-den">100</span></span></span><span class="formula-note">множитель роста</span></div>
+                            <div class="formula-code"><span class="formula-math">X = S · <span class="mfrac"><span class="mfrac-num">kⁿ · (k − 1)</span><span class="mfrac-den">kⁿ − 1</span></span></span><span class="formula-note">платёж</span></div>
+                            <div class="formula-code"><span class="formula-math">Переплата = n · X − S</span></div>
                         </div>
                         <div class="formula-card">
                             <h4>Дифференцированный платёж</h4>
-                            <span class="formula-code">ΔS = S / n  (ежегодное уменьшение основного долга)</span>
-                            <span class="formula-code">Переплата по % = (r / 100) · S · (n + 1) / (2n)</span>
-                            <span class="formula-code">Общая сумма выплат = S + Переплата</span>
+                            <div class="formula-code"><span class="formula-math">ΔS = <span class="mfrac"><span class="mfrac-num">S</span><span class="mfrac-den">n</span></span></span><span class="formula-note">уменьшение долга в год</span></div>
+                            <div class="formula-code"><span class="formula-math">Переплата = <span class="mfrac"><span class="mfrac-num">r</span><span class="mfrac-den">100</span></span> · S · <span class="mfrac"><span class="mfrac-num">n + 1</span><span class="mfrac-den">2</span></span></span></div>
+                            <div class="formula-code"><span class="formula-math">Всего выплат = S + Переплата</span></div>
                         </div>
                     </div>
                     <div class="formula-card">
                         <h4>Табличная модель долга</h4>
-                        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">
-                            Каждый год: Платёж = Уменьшение долга + Начисленные проценты на текущий остаток.
+                        <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 8px;">
+                            Каждый период: <b>Платёж = Снижение долга + Проценты на текущий остаток</b>.
                         </p>
-                        <span class="formula-code">Долг на начало года → Долг + r% → Платёж X → Долг по графику</span>
-                        <span class="formula-code">X_k = (D_(k-1) − D_k) + D_(k-1) · (r / 100)</span>
+                        <div class="formula-code"><span class="formula-math">Долг → Долг · (1 + r/100) → Минус платёж X<sub>k</sub> → Остаток</span></div>
+                        <div class="formula-code"><span class="formula-math">X<sub>k</sub> = (D<sub>k−1</sub> − D<sub>k</sub>) + D<sub>k−1</sub> · <span class="mfrac"><span class="mfrac-num">r</span><span class="mfrac-den">100</span></span></span></div>
                     </div>
                 </div>
             </div>

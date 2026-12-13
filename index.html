@@ -1072,19 +1072,50 @@
             margin-top: 12px;
         }
 
+        .heatmap-filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            margin-bottom: 12px;
+        }
+
+        .heatmap-filter-btn {
+            height: 30px;
+            padding: 0 12px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-sub);
+            font-size: 12.5px;
+            font-weight: 600;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+
+        .heatmap-filter-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #FFFFFF;
+        }
+
         .heatmap-tile {
-            background: var(--bg-subtle);
+            background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
-            padding: 13px 14px;
+            padding: 12px 13px;
             cursor: pointer;
-            transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.14s ease;
+            transition: border-color 0.14s ease, background-color 0.14s ease;
             position: relative;
             text-align: left;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            min-height: 102px;
+            min-height: 108px;
             overflow: hidden;
         }
 
@@ -1093,33 +1124,33 @@
             background: var(--bg-hover);
         }
 
-        .heatmap-tile.status-good { border-left: 4px solid var(--success); }
-        .heatmap-tile.status-warning { border-left: 4px solid var(--warning); }
-        .heatmap-tile.status-bad { border-left: 4px solid var(--border-strong); }
-
         .heatmap-top {
             display: flex;
             justify-content: space-between;
-            align-items: baseline;
+            align-items: center;
+            gap: 6px;
         }
 
         .heatmap-num {
             font-family: 'Unbounded', 'Inter', sans-serif;
-            font-size: 16px;
+            font-size: 15.5px;
             font-weight: 700;
-            font-family: 'JetBrains Mono', monospace;
             color: var(--text-main);
         }
 
         .heatmap-pts {
-            font-size: 13px;
+            font-size: 11.5px;
             font-weight: 600;
-            color: var(--text-muted);
-            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-sub);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 2px 8px;
+            white-space: nowrap;
         }
 
         .heatmap-topic {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 500;
             color: var(--text-main);
             margin-top: 6px;
@@ -1129,15 +1160,29 @@
         }
 
         .heatmap-stat {
-            font-size: 14px;
+            font-size: 12.5px;
             font-weight: 600;
             margin-top: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-family: 'JetBrains Mono', monospace;
             font-variant-numeric: tabular-nums;
             color: var(--text-sub);
+        }
+
+        .heatmap-bar-track {
+            width: 100%;
+            height: 5px;
+            border-radius: 4px;
+            background: var(--bg-subtle);
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .heatmap-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.25s ease;
         }
 
         /* TASKS TAB: SEARCH, STRIP & FILTERS */
@@ -2867,13 +2912,14 @@
 
             <!-- HEATMAP SECTION -->
             <div class="card">
-                <div class="card-header">
+                <div class="card-header" style="margin-bottom: 0;">
                     <span class="card-title">Задания №1–19</span>
-                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                        <span class="pill-badge"><span class="status-dot dot-good"></span> ≥80%</span>
-                        <span class="pill-badge"><span class="status-dot dot-warn"></span> 40–79%</span>
-                        <span class="pill-badge"><span class="status-dot dot-bad"></span> &lt;40%</span>
-                    </div>
+                </div>
+                <div class="heatmap-filter-row" id="heatmapFilterRow">
+                    <button type="button" class="heatmap-filter-btn active" data-hm-filter="all" onclick="setHeatmapFilter('all')">Все</button>
+                    <button type="button" class="heatmap-filter-btn" data-hm-filter="in_progress" onclick="setHeatmapFilter('in_progress')">В процессе</button>
+                    <button type="button" class="heatmap-filter-btn" data-hm-filter="done" onclick="setHeatmapFilter('done')"><span class="status-dot dot-good"></span> ≥80%</button>
+                    <button type="button" class="heatmap-filter-btn" data-hm-filter="zero" onclick="setHeatmapFilter('zero')">0%</button>
                 </div>
                 <div class="heatmap-grid" id="dashHeatmap"></div>
             </div>
@@ -4336,43 +4382,62 @@
                     });
             };
 
+            let heatmapFilter = 'all';
+
+            window.setHeatmapFilter = function(filterKey) {
+                heatmapFilter = filterKey || 'all';
+                document.querySelectorAll('#heatmapFilterRow .heatmap-filter-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.getAttribute('data-hm-filter') === heatmapFilter);
+                });
+                renderHeatmap();
+            };
+
             function renderHeatmap() {
                 const container = document.getElementById('dashHeatmap');
                 if (!container) return;
-                
+
                 let html = '';
                 for (let num = 1; num <= 19; num++) {
                     const tasksForNum = FIPI_TASKS.filter(t => t.num === num);
                     const totalCount = tasksForNum.length;
                     const solvedCount = tasksForNum.filter(t => state.solvedIds.includes(t.id)).length;
                     const pct = totalCount > 0 ? Math.round((solvedCount / totalCount) * 100) : 0;
-                    
-                    let statusClass = 'status-bad';
-                    let dotClass = 'dot-bad';
-                    if (pct >= 80) {
-                        statusClass = 'status-good';
-                        dotClass = 'dot-good';
-                    } else if (pct >= 40) {
-                        statusClass = 'status-warning';
-                        dotClass = 'dot-warn';
-                    }
+
+                    if (heatmapFilter === 'in_progress' && (pct <= 0 || pct >= 80)) continue;
+                    if (heatmapFilter === 'done' && pct < 80) continue;
+                    if (heatmapFilter === 'zero' && pct !== 0) continue;
+
+                    const barColor = pct >= 80 ? 'var(--success)' : pct >= 30 ? 'var(--warning)' : 'var(--accent)';
+                    const pctHtml = pct >= 80
+                        ? `<span style="color: var(--success); font-weight: 700;">✓ ${pct}%</span>`
+                        : `<span style="color: var(--text-sub);">${pct}%</span>`;
 
                     const ptsBadge = num <= 12 ? '1 б.' : `${MAX_POINTS[num]} б.`;
                     const topicShort = TOPIC_NAMES[num] || `Задание ${num}`;
 
                     html += `
-                        <div class="heatmap-tile ${statusClass}" onclick="openTasksForNumber(${num})" title="Нажмите, чтобы тренировать №${num}">
-                            <div class="heatmap-top">
-                                <span class="heatmap-num">№${num}</span>
-                                <span class="heatmap-pts">${ptsBadge}</span>
+                        <div class="heatmap-tile" onclick="openTasksForNumber(${num})" title="Нажмите, чтобы тренировать №${num}">
+                            <div>
+                                <div class="heatmap-top">
+                                    <span class="heatmap-num">№${num}</span>
+                                    <span class="heatmap-pts">${ptsBadge}</span>
+                                </div>
+                                <div class="heatmap-topic">${topicShort}</div>
                             </div>
-                            <div class="heatmap-topic">${topicShort}</div>
-                            <div class="heatmap-stat">
-                                <span style="display:inline-flex; align-items:center; gap:5px;"><span class="status-dot ${dotClass}"></span>${solvedCount}/${totalCount}</span>
-                                <span style="color: ${pct >= 80 ? 'var(--success)' : pct >= 40 ? 'var(--warning)' : 'var(--text-muted)'};">${pct}%</span>
+                            <div>
+                                <div class="heatmap-stat">
+                                    <span>${solvedCount} / ${totalCount}</span>
+                                    ${pctHtml}
+                                </div>
+                                <div class="heatmap-bar-track">
+                                    <div class="heatmap-bar-fill" style="width: ${pct}%; background: ${barColor};"></div>
+                                </div>
                             </div>
                         </div>
                     `;
+                }
+                if (!html) {
+                    html = `<div style="grid-column: 1 / -1; text-align: center; padding: 18px 10px; font-size: 13px; color: var(--text-sub);">Пока нет номеров в этой категории</div>`;
                 }
                 container.innerHTML = html;
             }

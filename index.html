@@ -7340,8 +7340,7 @@
                 let safe = escapeHTML(String(rawText || '').trim());
                 safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
                 safe = safe.replace(/^(Оценка по критериям ЕГЭ:.*|Вердикт:.*|Разбор по критериям:|Как добрать до \d+ баллов:)/gm, '<strong>$1</strong>');
-                return safe.replace(/
-/g, '<br>');
+                return safe.replace(/\n/g, '<br>');
             }
 
             window.checkPart2WithAi = async function(taskId) {
@@ -7399,8 +7398,7 @@
                                 num: t.num,
                                 topic: t.topic,
                                 text: String(t.text || '').replace(/<[^>]+>/g, ''),
-                                solution: String(t.solution || '').replace(/<br\s*\/?>/gi, '
-').replace(/<[^>]+>/g, ''),
+                                solution: String(t.solution || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''),
                                 answer: t.answer,
                             },
                         }),

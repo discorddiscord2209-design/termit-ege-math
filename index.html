@@ -4306,6 +4306,7 @@
 
                 if (tabId === 'dashboard') updateDashboard();
                 if (tabId === 'tasks') {
+                    if (typeof reshuffleTasksOrder === 'function') reshuffleTasksOrder(false);
                     document.querySelectorAll('.filter-tag-btn').forEach(b => {
                         b.classList.toggle('active', b.getAttribute('data-filter') === state.selectedFilter);
                     });
@@ -4886,6 +4887,17 @@
                 renderTasks();
             };
 
+            let sessionTaskOrder = {};
+            let lastTaskShuffleMs = 0;
+            function reshuffleTasksOrder(force = false) {
+                const now = Date.now();
+                if (!force && lastTaskShuffleMs && (now - lastTaskShuffleMs < 60000)) return;
+                lastTaskShuffleMs = now;
+                sessionTaskOrder = {};
+                FIPI_TASKS.forEach(t => { sessionTaskOrder[t.id] = Math.random(); });
+            }
+            reshuffleTasksOrder(true);
+
             function renderTasks() {
                 const list = document.getElementById('taskList');
                 if (!list) return;
@@ -4932,16 +4944,19 @@
                     return;
                 }
 
-                // Always show unlocked (free) tasks at the very top, then locked PRO tasks
-                if (!userHasPro) {
-                    filtered.sort((a, b) => {
+                // Keep free tasks first for Base, unsolved before solved, and shuffle within each group
+                const solvedSet = new Set(state.solvedIds || []);
+                filtered.sort((a, b) => {
+                    if (!userHasPro) {
                         const aFree = FREE_TASK_IDS.has(a.id) ? 0 : 1;
                         const bFree = FREE_TASK_IDS.has(b.id) ? 0 : 1;
                         if (aFree !== bFree) return aFree - bFree;
-                        if (a.num !== b.num) return a.num - b.num;
-                        return a.id - b.id;
-                    });
-                }
+                    }
+                    const aSolved = solvedSet.has(a.id) ? 1 : 0;
+                    const bSolved = solvedSet.has(b.id) ? 1 : 0;
+                    if (aSolved !== bSolved) return aSolved - bSolved;
+                    return (sessionTaskOrder[a.id] ?? 0) - (sessionTaskOrder[b.id] ?? 0);
+                });
 
                 const visibleTasks = filtered.slice(0, tasksVisibleLimit);
                 let html = visibleTasks.map(t => createTaskHTML(t)).join('');

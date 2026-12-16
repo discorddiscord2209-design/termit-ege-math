@@ -4096,7 +4096,16 @@
                     try {
                         const imported = JSON.parse(e.target.result);
                         if (imported && (Array.isArray(imported.solvedIds) || imported.converterScores)) {
-                            state = Object.assign({}, DEFAULT_STATE, imported);
+                            const allowedKeys = Object.keys(DEFAULT_STATE);
+                            const cleanState = Object.assign({}, DEFAULT_STATE);
+                            for (const k of allowedKeys) {
+                                if (Object.prototype.hasOwnProperty.call(imported, k) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') {
+                                    cleanState[k] = imported[k];
+                                }
+                            }
+                            if (!Array.isArray(cleanState.solvedIds)) cleanState.solvedIds = [];
+                            if (!Array.isArray(cleanState.sprintHistory)) cleanState.sprintHistory = [];
+                            state = cleanState;
                             saveState();
                             playSuccessSound();
                             launchConfetti();
@@ -4656,10 +4665,13 @@
                 if (manual) listEl.innerHTML = '<div class="lb-empty">Обновляю рейтинг...</div>';
                 const hdrs = (tg && tg.initData) ? { 'X-Tg-Init-Data': tg.initData } : {};
                 fetch('https://termit-ege-bot.termit-ege-2026.workers.dev/api/leaderboard', { headers: hdrs })
-                    .then(r => r.ok ? r.json() : null)
+                    .then(r => r.ok ? r.json() : { ok: false, status: r.status })
                     .then(res => {
                         if (!res || !res.ok || !Array.isArray(res.top) || res.top.length === 0) {
-                            listEl.innerHTML = '<div class="lb-empty">Пока нет участников в рейтинге — решите первую задачу.</div>';
+                            const emptyMsg = (res && res.status === 401)
+                                ? 'Рейтинг участников доступен при открытии приложения внутри Telegram.'
+                                : 'Пока нет участников в рейтинге — решите первую задачу.';
+                            listEl.innerHTML = `<div class="lb-empty">${emptyMsg}</div>`;
                             return;
                         }
                         let html = res.top.map(u => {
@@ -5861,10 +5873,10 @@
                     historyBox.style.display = 'block';
                     historyList.innerHTML = state.sprintHistory.slice(-5).reverse().map(h => `
                         <div class="glass-inner" style="padding: 10px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px;">
-                            <span>${h.date} — ${h.duration}</span>
-                            <span>Баллы: <strong style="color:var(--accent-text); font-family:'JetBrains Mono', monospace;">${h.score}/12</strong></span>
-                            <span>Темп: ${h.pace}</span>
-                            <span>Зависание: <strong style="color:var(--warning); font-family:'JetBrains Mono', monospace;">№${h.bottleneckNum}</strong></span>
+                            <span>${escapeHTML(h.date)} — ${escapeHTML(h.duration)}</span>
+                            <span>Баллы: <strong style="color:var(--accent-text); font-family:'JetBrains Mono', monospace;">${escapeHTML(h.score)}/12</strong></span>
+                            <span>Темп: ${escapeHTML(h.pace)}</span>
+                            <span>Зависание: <strong style="color:var(--warning); font-family:'JetBrains Mono', monospace;">№${escapeHTML(h.bottleneckNum)}</strong></span>
                         </div>
                     `).join('');
                 }

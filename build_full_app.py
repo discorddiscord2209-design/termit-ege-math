@@ -4717,6 +4717,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                 else timeLabel = `${Math.max(1, Math.ceil(remMs / 60000))} мин`;
                 return `Следующий бесплатный спринт через ${timeLabel} или прямо сейчас в PRO`;
             }
+            window.formatSprintCooldownMsg = formatSprintCooldownMsg;
 
             window.openProModal = function(reason = '', gateName = '') {
                 const modal = document.getElementById('proModal');

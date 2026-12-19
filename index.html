@@ -1709,16 +1709,6 @@
             .task-card .answer-box:has(.btn-check-bg) {grid-template-columns:minmax(0,1fr) minmax(160px,32%)}
             .solve-help .solve-tool {flex-direction:row;gap:9px;min-height:46px}
         }
-        .section>.floating-tools-dock {
-            position:sticky;top:var(--tg-safe-top,0px);bottom:auto;right:auto;flex-direction:row;
-            align-items:center;justify-content:center;margin:0 0 12px;gap:0;padding:2px;
-            border-color:var(--border);border-radius:14px;z-index:20;box-shadow:0 2px 6px #10285808
-        }
-        .section>.floating-tools-dock button {height:42px;width:auto;gap:6px;font:500 13px Inter,sans-serif;flex:1}
-        .section>.floating-tools-dock .scroll-fab {flex:0 0 40px}
-        .section>.floating-tools-dock .floating-dock-divider {width:1px;height:18px;margin:0}
-        .section>.floating-tools-dock .calc-fab:after {content:"Калькулятор"}
-        .section>.floating-tools-dock .scratchpad-fab:after {content:"Черновик"}
         .section .answer-box {scroll-margin-block:72px 120px}
 
         .collapsible-box {
@@ -4212,12 +4202,6 @@
                 });
                 const target = document.getElementById(tabId);
                 if (target) target.classList.add('active');
-                const toolsDock = document.getElementById('floatingToolsDock');
-                if (toolsDock && target) {
-                    if (tabId === 'tasks' || tabId === 'srs') target.prepend(toolsDock);
-                    else document.getElementById('scratchpadPanel').before(toolsDock);
-                }
-
                 updateNavPill();
                 requestAnimationFrame(() => {
                     updateNavPill();

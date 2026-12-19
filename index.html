@@ -4939,6 +4939,64 @@
                 `;
             }
 
+            function videoSearchUrl(t) {
+                if (t.yt && /^https:\/\/(?:www\.)?(?:youtube\.com\/(?:watch\?|shorts\/)|youtu\.be\/)/i.test(t.yt)) return t.yt;
+                const text = t.text.replace(/<span class="mfrac-den">/g, '/').replace(/<sup>/gi, '^').replace(/<[^>]*>/g, '').toLowerCase();
+                const topic = t.topic.replace(/^ФИПИ\s*—\s*/, '').replace(/^[^:]+:\s*/, '').replace(/△/g, 'треугольник');
+                let type = topic;
+                switch (t.num) {
+                    case 1:
+                        if (topic === 'Планиметрия') type = /диаметр/.test(text) ? 'углы в окружности два диаметра' :
+                            /вписан/.test(text) ? 'центральный и вписанный углы' : 'прямоугольный треугольник ' + (text.includes('sin') ? 'синус' : 'косинус');
+                        break;
+                    case 2:
+                        if (topic === 'Векторы') type = /скалярное/.test(text) ? 'скалярное произведение векторов по координатам' : 'длина линейной комбинации векторов';
+                        break;
+                    case 3:
+                        if (topic === 'Стереометрия') type = /призм/.test(text) ? 'площадь боковой поверхности призмы средняя линия основания' : 'цилиндр и конус общее основание и высота';
+                        break;
+                    case 4:
+                        if (/билет/.test(text)) type = 'вероятность экзаменационные билеты';
+                        else if (/аудитори/.test(text)) type = 'вероятность олимпиада распределение по аудиториям';
+                        else if (/вертол/.test(text)) type = 'вероятность туристы вертолёт рейсы';
+                        else if (/дефект|брак/.test(text)) type = 'вероятность бракованные изделия';
+                        else if (/температур/.test(text)) type = 'вероятность температура тела';
+                        else if (/гимнаст/.test(text)) type = 'вероятность жеребьёвка гимнастика';
+                        break;
+                    case 5:
+                        if (topic === 'Сложная вероятность') type = 'теория вероятностей два броска монеты';
+                        break;
+                    case 6:
+                        if (/log/.test(text)) type = text.split('log').length > 2 ? 'логарифмические уравнения с одинаковыми основаниями' : 'логарифмические уравнения';
+                        else if (/√/.test(text)) type = /\^\d+√/.test(text) ? 'уравнения с корнем n степени' : 'иррациональные уравнения с корнем';
+                        else if (/cos|sin|tg/.test(text)) type = 'тригонометрические уравнения отрицательный корень';
+                        else if (/³/.test(text)) type = 'кубические уравнения';
+                        else if (/²/.test(text)) type = 'уравнения разность квадратов';
+                        else if (/\^/.test(text)) type = 'показательные уравнения' + (/\d\/\d/.test(text.split('=')[0].split('^')[0]) ? ' с дробным основанием' : '');
+                        else if (/mfrac/.test(t.text)) type = 'дробно рациональные уравнения';
+                        break;
+                    case 7:
+                        if (/log/.test(text)) type = (/−\s*log/.test(text) ? 'разность логарифмов' : /\+\s*log/.test(text) ? 'сумма логарифмов' : 'свойства логарифмов');
+                        else if (/sin|cos|tg/.test(text)) {
+                            if (/cos²|sin²/.test(text)) type = 'тригонометрия косинус двойного угла';
+                            else if (topic === 'Вычисления и преобразования') type = /sin/.test(text) && /cos/.test(text) ? 'тригонометрия синус двойного угла' : 'тригонометрия формулы приведения';
+                        } else if (text.includes('√')) type = 'преобразование выражений с корнями';
+                        else if (topic === 'Вычисления и преобразования') type = 'свойства степеней дробные показатели';
+                        break;
+                    case 12: {
+                        const goal = text.includes('точку минимума') ? 'точка минимума' : text.includes('точку максимума') ? 'точка максимума' :
+                            text.includes('наибольшее') ? 'наибольшее значение' : 'наименьшее значение';
+                        const family = /ln|log/.test(text) ? 'логарифм' : /sin|cos|tg/.test(text) ? 'тригонометрия' :
+                            /e\^|е\^/.test(text) ? 'экспонента' : /√|[xх]\^\(?[13]\/2/.test(text) ? 'с корнем' :
+                            /дроб/i.test(topic) ? 'дробно рациональная функция' : 'многочлен';
+                        type = goal + ' ' + family + (text.includes('на отрезке') ? ' на отрезке' : '');
+                        break;
+                    }
+                }
+                const query = 'ЕГЭ профильная математика задание ' + t.num + ' ' + type;
+                return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
+            }
+
             function createTaskHTML(t) {
                 const isLocked = !userHasPro && !FREE_TASK_IDS.has(t.id);
                 if (isLocked) {
@@ -5138,7 +5196,7 @@
                             </div>
                             <div class="solve-more">
                                 <button type="button" class="solve-tool solve-ai" onclick="openAiTutor(${t.id})"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c1 6 2 8 8 9-6 1-7 3-8 9-1-6-2-8-8-9 6-1 7-3 8-9ZM19 2v6m-3-3h6"/></svg>ИИ-разбор</button>
-                                ${t.yt ? `<a href="${t.yt}" target="_blank" rel="noopener noreferrer" aria-label="Видеоразбор" class="solve-tool"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM10 8l6 4-6 4z"/></svg>Видео</a>` : ''}
+                                <a href="${videoSearchUrl(t)}" target="_blank" rel="noopener noreferrer" aria-label="Видеоразбор" class="solve-tool"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM10 8l6 4-6 4z"/></svg>Видео</a>
                                 <button type="button" class="solve-tool " onclick="addCurrentToSRS(${t.id})"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4zM12 7v6M9 10h6"/></svg>В повтор</button>
                             </div>
                         </div>` : ''}

@@ -3720,7 +3720,7 @@
                 if (tg && tg.openTelegramLink) {
                     tg.openTelegramLink(shareUrl);
                 } else {
-                    window.open(shareUrl, '_blank');
+                    window.open(shareUrl, '_blank', 'noopener,noreferrer');
                 }
                 showToast("Открываем Telegram");
             };
@@ -3735,7 +3735,7 @@
                 if (tg && tg.openTelegramLink) {
                     tg.openTelegramLink(shareUrl);
                 } else {
-                    window.open(shareUrl, '_blank');
+                    window.open(shareUrl, '_blank', 'noopener,noreferrer');
                 }
                 showToast("Открываем Telegram");
             };
@@ -3772,7 +3772,7 @@
             function storageSet(k, v) { try { window.localStorage.setItem(k, v); } catch(e) { memoryStorage[k] = v; } }
 
             const DEFAULT_STATE = {
-                solvedIds: [],
+                solvedIds: [], xp: 0, variantHistory: [],
                 taskAttempts: {},   // { taskId: { attempts: 2, solved: true, lastTryDate: ts } }
                 srsQueue: {},       // { taskId: { stage: 1, nextReview: ts, errorCount: 1 } }
                 expertScores: {},   // { taskId: points }
@@ -3789,7 +3789,7 @@
             let state;
             try {
                 const saved = JSON.parse(storageGet('termit_ege_liquid_state_v2'));
-                state = saved ? Object.assign({}, DEFAULT_STATE, saved) : Object.assign({}, DEFAULT_STATE);
+                state = saved ? Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), saved) : JSON.parse(JSON.stringify(DEFAULT_STATE));
                 if (!storageGet('termit_swiss_theme_v1')) {
                     state.theme = 'light';
                     storageSet('termit_swiss_theme_v1', '1');
@@ -3799,13 +3799,14 @@
                 if (!state.srsQueue || typeof state.srsQueue !== 'object') state.srsQueue = {};
                 if (!state.expertScores || typeof state.expertScores !== 'object') state.expertScores = {};
                 if (!Array.isArray(state.sprintHistory)) state.sprintHistory = [];
+                if (!Array.isArray(state.variantHistory)) state.variantHistory = [];
                 if (!state.variantBestScores || typeof state.variantBestScores !== 'object') state.variantBestScores = {};
                 if (!state.converterScores || typeof state.converterScores !== 'object') state.converterScores = Object.assign({}, DEFAULT_STATE.converterScores);
                 // Ephemeral filter UI state should always start fresh on app open
                 state.selectedNum = 0;
                 state.selectedFilter = 'all';
             } catch(e) {
-                state = Object.assign({}, DEFAULT_STATE);
+                state = JSON.parse(JSON.stringify(DEFAULT_STATE));
             }
 
             const PROGRESS_API_URL = 'https://termit-ege-bot.termit-ege-2026.workers.dev/api/progress';
@@ -3815,14 +3816,15 @@
                 if (!tg || !tg.initData) return;
                 const doSend = () => {
                     try {
+                        const payload = JSON.stringify({state: {...state, sprintHistory: state.sprintHistory.slice(-100), variantHistory: (state.variantHistory || []).slice(-50)}});
                         fetch(PROGRESS_API_URL, {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
                                 'X-Tg-Init-Data': tg.initData
                             },
-                            body: JSON.stringify({ state }),
-                            keepalive: true
+                            body: payload,
+                            keepalive: new Blob([payload]).size < 60000
                         }).catch(() => {});
                     } catch(e) {}
                 };
@@ -3837,15 +3839,22 @@
 
             function mergeCloudState(cloudData) {
                 if (!cloudData || typeof cloudData !== 'object') return false;
-                let changed = false;
+                const beforeMerge = JSON.stringify(state);
                 if (Array.isArray(cloudData.solvedIds)) {
                     const merged = Array.from(new Set([...(state.solvedIds || []), ...cloudData.solvedIds]));
-                    if (merged.length !== (state.solvedIds || []).length) changed = true;
+                    state.totalSolved = merged.length;
                     state.solvedIds = merged;
                 }
                 if (cloudData.taskAttempts && typeof cloudData.taskAttempts === 'object') {
-                    state.taskAttempts = Object.assign({}, cloudData.taskAttempts, state.taskAttempts || {});
-                    changed = true;
+                    for (const [id, remote] of Object.entries(cloudData.taskAttempts)) {
+                        if (!/^\d+$/.test(id) || !remote) continue;
+                        const local = state.taskAttempts[id] || {};
+                        state.taskAttempts[id] = {
+                            attempts: Math.max(+local.attempts || 0, +remote.attempts || 0),
+                            solved: Boolean(local.solved || remote.solved),
+                            lastDate: Math.max(+local.lastDate || 0, +remote.lastDate || 0)
+                        };
+                    }
                 }
                 if (cloudData.srsQueue && typeof cloudData.srsQueue === 'object') {
                     state.srsQueue = Object.assign({}, cloudData.srsQueue, state.srsQueue || {});
@@ -3854,15 +3863,39 @@
                     state.expertScores = Object.assign({}, cloudData.expertScores, state.expertScores || {});
                 }
                 if (cloudData.variantBestScores && typeof cloudData.variantBestScores === 'object') {
-                    state.variantBestScores = Object.assign({}, cloudData.variantBestScores, state.variantBestScores || {});
+                    for (const [key, best] of Object.entries(cloudData.variantBestScores)) {
+                        if (!best || !Number.isFinite(best.testScore) || ['__proto__','constructor','prototype'].includes(key)) continue;
+                        const local = state.variantBestScores[key];
+                        if (!local || best.testScore > local.testScore || (best.testScore === local.testScore && best.date > local.date)) state.variantBestScores[key] = best;
+                    }
                 }
-                if (Array.isArray(cloudData.sprintHistory) && cloudData.sprintHistory.length > (state.sprintHistory || []).length) {
-                    state.sprintHistory = cloudData.sprintHistory;
+                for (const [key, stamp] of [['streak','lastDate'], ['dailySolved','date']]) {
+                    const remote = cloudData[key], local = state[key] || {};
+                    if (!remote || !/^\d{4}-\d{2}-\d{2}$/.test(remote[stamp]) || !Number.isSafeInteger(remote.count) || remote.count < 0) continue;
+                    if (remote[stamp] > (local[stamp] || '')) state[key] = {...remote};
+                    else if (remote[stamp] === local[stamp]) local.count = Math.max(local.count || 0, remote.count);
+                }
+                for (const key of ['variantHistory','sprintHistory']) {
+                    if (!Array.isArray(cloudData[key]) || !cloudData[key].length) continue;
+                    const rows = [...(state[key] || [])], counts = new Map();
+                    for (const row of rows) {
+                        const id = JSON.stringify(row);
+                        counts.set(id, (counts.get(id) || 0) + 1);
+                    }
+                    for (const row of cloudData[key]) {
+                        if (!row || !row.date) continue;
+                        const id = JSON.stringify(row);
+                        if (counts.get(id)) counts.set(id, counts.get(id) - 1);
+                        else rows.push(row);
+                    }
+                    const stamp = row => typeof row.date === 'number' ? row.date : Date.parse(String(row.date).split('.').reverse().join('-')) || 0;
+                    state[key] = rows.sort((a,b) => stamp(a) - stamp(b));
                 }
                 if (cloudData.converterScores && typeof cloudData.converterScores === 'object' && !converterTouchedLocally) {
                     state.converterScores = Object.assign({}, state.converterScores, cloudData.converterScores);
                     try { renderConverter(); } catch(e) {}
                 }
+                const changed = beforeMerge !== JSON.stringify(state);
                 if (changed) {
                     storageSet('termit_ege_liquid_state_v2', JSON.stringify(state));
                     updateDashboard();
@@ -3924,13 +3957,14 @@
                         const imported = JSON.parse(e.target.result);
                         if (imported && (Array.isArray(imported.solvedIds) || imported.converterScores)) {
                             const allowedKeys = Object.keys(DEFAULT_STATE);
-                            const cleanState = Object.assign({}, DEFAULT_STATE);
+                            const cleanState = JSON.parse(JSON.stringify(DEFAULT_STATE));
                             for (const k of allowedKeys) {
                                 if (Object.prototype.hasOwnProperty.call(imported, k) && k !== '__proto__' && k !== 'constructor' && k !== 'prototype') {
                                     cleanState[k] = imported[k];
                                 }
                             }
                             if (!Array.isArray(cleanState.solvedIds)) cleanState.solvedIds = [];
+                            if (!Array.isArray(cleanState.variantHistory)) cleanState.variantHistory = [];
                             if (!Array.isArray(cleanState.sprintHistory)) cleanState.sprintHistory = [];
                             state = cleanState;
                             saveState();
@@ -3952,7 +3986,7 @@
 
             window.resetProgressConfirm = function() {
                 if (confirm("Вы действительно хотите сбросить весь прогресс решения и статистику? Это действие необратимо.")) {
-                    state = Object.assign({}, DEFAULT_STATE);
+                    state = JSON.parse(JSON.stringify(DEFAULT_STATE));
                     saveState();
                     showToast("Прогресс сброшен");
                     updateDashboard();
@@ -4312,13 +4346,17 @@
                 return new Date(Date.now() - 86400000).toISOString().slice(0, 10);
             }
 
-            function recordDailySolveProgress() {
+            function recordDailySolveProgress(taskId) {
                 const today = getTodayISO();
                 const yesterday = getYesterdayISO();
                 if (!state.dailySolved || state.dailySolved.date !== today) {
                     state.dailySolved = { date: today, count: 0 };
                 }
-                state.dailySolved.count += 1;
+                const day = state.dailySolved;
+                if (!Array.isArray(day.ids)) day.ids = [];
+                if (day.ids.includes(taskId)) return;
+                day.ids.push(taskId);
+                day.count = (Number(day.count) || 0) + 1;
 
                 if (!state.streak) state.streak = { count: 0, lastDate: '' };
                 if (state.streak.lastDate !== today) {
@@ -4443,12 +4481,10 @@
             function formatSprintCooldownMsg() {
                 const remMs = Math.max(0, nextFreeSprintAt - Date.now());
                 if (remMs <= 0) return '';
-                const remHours = Math.ceil(remMs / 3600000);
-                let timeLabel = '2 дня';
-                if (remHours >= 36) timeLabel = '2 дня';
-                else if (remHours >= 24) timeLabel = `1 дн. ${remHours - 24} ч`;
-                else if (remHours >= 1) timeLabel = `${remHours} ч`;
-                else timeLabel = `${Math.max(1, Math.ceil(remMs / 60000))} мин`;
+                const minutes = Math.ceil(remMs / 60000);
+                const days = Math.floor(minutes / 1440);
+                const hours = Math.floor(minutes % 1440 / 60);
+                const timeLabel = [days && days + ' дн.', hours && hours + ' ч', minutes % 60 && minutes % 60 + ' мин'].filter(Boolean).join(' ');
                 return `Следующий бесплатный спринт через ${timeLabel} или прямо сейчас в PRO`;
             }
             window.formatSprintCooldownMsg = formatSprintCooldownMsg;
@@ -4473,7 +4509,7 @@
                 trackAnalyticsEvent('pro_cta_click', 'modal_bot_btn');
                 const botUrl = 'https://t.me/Terrmitege_bot';
                 if (tg && tg.openTelegramLink) tg.openTelegramLink(botUrl);
-                else window.open(botUrl, '_blank');
+                else window.open(botUrl, '_blank', 'noopener,noreferrer');
                 if (tg && tg.close) {
                     try { tg.close(); } catch(e) {}
                 }
@@ -4484,7 +4520,7 @@
                 const txt = 'Готовься к профильному ЕГЭ по математике в TERMIT ЕГЭ — 1022 задания ФИПИ!';
                 const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(myReferralLink)}&text=${encodeURIComponent(txt)}`;
                 if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-                else window.open(shareUrl, '_blank');
+                else window.open(shareUrl, '_blank', 'noopener,noreferrer');
             };
 
             window.loadLeaderboard = function(manual = false) {
@@ -5074,12 +5110,12 @@
             }
 
             function normalizeAnswer(str) {
-                return String(str || '')
-                    .trim()
-                    .toLowerCase()
-                    .replace(/[−–—]/g, '-')
-                    .replace(/,/g, '.')
-                    .replace(/\s+/g, '');
+                const value = String(str ?? '').trim().toLowerCase().replace(/[−–—]/g, '-').replace(/,/g, '.').replace(/\s+/g, '');
+                if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) return value;
+                const [whole, fraction = ''] = value.replace(/^[+-]/, '').split('.');
+                const tail = fraction.replace(/0+$/, '');
+                const number = (whole.replace(/^0+/, '') || '0') + (tail ? '.' + tail : '');
+                return value.startsWith('-') && number !== '0' ? '-' + number : number;
             }
 
             window.toggleAnswerMinus = function(inputId) {
@@ -5112,8 +5148,8 @@
                 const el = document.getElementById(inputId);
                 if (!el) return;
                 playClickSound();
-                const start = el.selectionStart || el.value.length;
-                const end = el.selectionEnd || el.value.length;
+                const start = el.selectionStart ?? el.value.length;
+                const end = el.selectionEnd ?? el.value.length;
                 el.value = el.value.slice(0, start) + ch + el.value.slice(end);
                 const newPos = start + ch.length;
                 if (el.setSelectionRange) el.setSelectionRange(newPos, newPos);
@@ -5270,13 +5306,15 @@
                 const alertEl = document.getElementById(`statusAlert-${id}`);
                 if (!t || !input || !alertEl) return;
 
-                const userVal = input.value.trim().toLowerCase().replace(',', '.').replace(/\s+/g, '');
-                const expected = String(t.answer).trim().toLowerCase().replace(',', '.').replace(/\s+/g, '');
+                const userVal = normalizeAnswer(input.value);
+                const expected = normalizeAnswer(t.answer);
 
+                if (!userVal) { showToast('Введите ответ'); input.focus(); return; }
                 if (!state.taskAttempts[id]) {
                     state.taskAttempts[id] = { attempts: 0, solved: false, lastDate: Date.now() };
                 }
                 state.taskAttempts[id].attempts++;
+                state.taskAttempts[id].lastDate = Date.now();
 
                 if (userVal === expected) {
                     state.taskAttempts[id].solved = true;
@@ -5284,7 +5322,7 @@
                         state.solvedIds.push(id);
                     }
                     trackAnalyticsEvent('task_solved', String(t.num));
-                    recordDailySolveProgress();
+                    recordDailySolveProgress(id);
                     // Remove from SRS if solved
                     delete state.srsQueue[id];
                     saveState();
@@ -5326,6 +5364,7 @@
             };
 
             window.markPart2Solved = function(taskId) {
+                recordDailySolveProgress(taskId);
                 if (!state.solvedIds.includes(taskId)) {
                     state.solvedIds.push(taskId);
                 }
@@ -5350,7 +5389,7 @@
             let sprintTimeRemaining = 1800;
             let sprintGlobalTimerId = null;
             let sprintQuestionTimerId = null;
-            let sprintQuestionElapsed = 0;
+            let sprintQuestionElapsed = 0, questionStart = 0;
             let sprintTimes = {}; // { taskNum: seconds }
             let sprintAnswers = {}; // { taskId: { given, correct, isRight, timeSec } }
 
@@ -5367,7 +5406,13 @@
                 }
             };
 
+            let sprintStarting = false;
             window.startSprintSession = async function() {
+                if (sprintStarting || document.getElementById('sprintActiveBox').style.display === 'block') return;
+                sprintStarting = true;
+                try { await beginSprint(); } finally { sprintStarting = false; }
+            };
+            async function beginSprint() {
                 playClickSound();
                 if (!userHasPro) {
                     if (nextFreeSprintAt > Date.now()) {
@@ -5384,7 +5429,8 @@
                                 headers: { 'X-Tg-Init-Data': tg.initData }
                             });
                             const data = await resp.json();
-                            if (!data || !data.allowed) {
+                            if (data?.allowed !== true && data?.reason !== 'sprint_cooldown') throw new Error('Sprint unavailable');
+                            if (!data.allowed) {
                                 if (data && data.next_free_sprint_at) {
                                     nextFreeSprintAt = Date.parse(data.next_free_sprint_at) || (Date.now() + 48 * 3600 * 1000);
                                 } else {
@@ -5397,14 +5443,15 @@
                                 return;
                             }
                             userHasPro = Boolean(data.pro);
-                            freeSprintsUsed = Number(data.free_sprints_used || 1);
-                            if (data.next_free_sprint_at) {
-                                nextFreeSprintAt = Date.parse(data.next_free_sprint_at) || (Date.now() + 48 * 3600 * 1000);
-                            } else {
-                                nextFreeSprintAt = Date.now() + 48 * 3600 * 1000;
+                            freeSprintsUsed = Number(data.free_sprints_used ?? 1);
+                            if (!userHasPro) {
+                                nextFreeSprintAt = Date.parse(data.next_free_sprint_at) || Date.now() + 48 * 3600000;
+                                storageSet('termit_last_free_sprint_ms', String(nextFreeSprintAt - 48 * 3600000));
                             }
-                            storageSet('termit_last_free_sprint_ms', String(Date.now()));
-                        } catch(e) {}
+                        } catch(e) {
+                            showToast('Не удалось подтвердить запуск спринта. Проверьте соединение и повторите попытку.');
+                            return;
+                        }
                     } else {
                         nextFreeSprintAt = Date.now() + 48 * 3600 * 1000;
                         storageSet('termit_last_free_sprint_ms', String(Date.now()));
@@ -5445,8 +5492,9 @@
                 clearInterval(sprintQuestionTimerId);
 
                 // Global countdown
+                const sprintDeadline = Date.now() + sprintTimeRemaining * 1000;
                 sprintGlobalTimerId = setInterval(() => {
-                    sprintTimeRemaining--;
+                    sprintTimeRemaining = Math.max(0, Math.ceil((sprintDeadline - Date.now()) / 1000));
                     updateSprintClockUI();
                     if (sprintTimeRemaining <= 0) {
                         finishSprintSession();
@@ -5456,7 +5504,7 @@
                 // Question stopwatch
                 sprintQuestionElapsed = 0;
                 sprintQuestionTimerId = setInterval(() => {
-                    sprintQuestionElapsed++;
+                    sprintQuestionElapsed = Math.floor((Date.now() - questionStart) / 1000);
                     const qClock = document.getElementById('sprintQuestionTimer');
                     const warning = document.getElementById('sprintPaceWarning');
                     if (qClock) {
@@ -5480,6 +5528,7 @@
             }
 
             function renderSprintActiveTask() {
+                questionStart = Date.now();
                 const t = sprintTasks[sprintCurrentIdx];
                 if (!t) { finishSprintSession(); return; }
 
@@ -5538,8 +5587,8 @@
                 const input = document.getElementById('sprintAnsInput');
                 if (!t || !input) return;
 
-                const given = input.value.trim().toLowerCase().replace(',', '.').replace(/\s+/g, '');
-                const expected = String(t.answer).trim().toLowerCase().replace(',', '.').replace(/\s+/g, '');
+                const given = normalizeAnswer(input.value);
+                const expected = normalizeAnswer(t.answer);
                 const isRight = given === expected && given !== '';
 
                 sprintTimes[t.num] = sprintQuestionElapsed;
@@ -5555,12 +5604,15 @@
                     playSuccessSound();
                     triggerHaptic('success');
                     if (!state.solvedIds.includes(t.id)) state.solvedIds.push(t.id);
+                    recordDailySolveProgress(t.id);
+                    delete state.srsQueue[t.id];
                 } else {
                     playErrorSound();
                     triggerHaptic('error');
                     state.srsQueue[t.id] = { stage: 1, nextReview: Date.now() + 86400000, errorCount: 1 };
                 }
 
+                saveState();
                 // Advance to next or finish
                 if (sprintCurrentIdx < sprintTasks.length - 1) {
                     sprintCurrentIdx++;
@@ -5586,6 +5638,7 @@
             };
 
             function finishSprintSession() {
+                if (document.getElementById('sprintActiveBox').style.display !== 'block') return;
                 clearInterval(sprintGlobalTimerId);
                 clearInterval(sprintQuestionTimerId);
 
@@ -5594,8 +5647,8 @@
                 const sUsed = totalUsedTime % 60;
 
                 let score = 0;
-                let slowestNum = 1;
-                let slowestTime = 0;
+                let slowestNum = '—';
+                let slowestTime = -1;
                 let fastestNum = 1;
                 let fastestTime = 99999;
 
@@ -5605,13 +5658,14 @@
                         slowestTime = ans.timeSec;
                         slowestNum = ans.num;
                     }
-                    if (ans.timeSec < fastestTime && ans.timeSec > 0) {
+                    if (ans.timeSec < fastestTime) {
                         fastestTime = ans.timeSec;
                         fastestNum = ans.num;
                     }
                 });
 
-                const avgSec = sprintTasks.length > 0 ? Math.round(totalUsedTime / sprintTasks.length) : 0;
+                const attempts = Object.values(sprintAnswers);
+                const avgSec = attempts.length ? Math.round(attempts.reduce((sum, a) => sum + a.timeSec, 0) / attempts.length) : 0;
                 const paceStr = `${Math.floor(avgSec / 60)}м ${avgSec % 60}с`;
 
                 // Save to history
@@ -5667,8 +5721,8 @@
                         </div>
                         <div class="glass-inner" style="padding: 16px; border-radius: var(--radius-lg);">
                             <div style="font-size: 13px; color: var(--text-muted);">Бутылочное горлышко (зависание):</div>
-                            <div style="font-size: 24px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--warning); margin: 4px 0;">№${slowestNum} (${slowestTime} сек)</div>
-                            <div style="font-size: 13px; color: var(--text-sub);">Самый быстрый номер: <strong>№${fastestNum} (${fastestTime} сек)</strong></div>
+                            <div style="font-size: 24px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--warning); margin: 4px 0;">${attempts.length ? '№' + slowestNum + ' (' + slowestTime + ' сек)' : '—'}</div>
+                            <div style="font-size: 13px; color: var(--text-sub);">Самый быстрый номер: <strong>${attempts.length ? '№' + fastestNum + ' (' + fastestTime + ' сек)' : '—'}</strong></div>
                         </div>
                     </div>
 
@@ -5716,6 +5770,7 @@
                         cdBanner.style.display = 'none';
                     }
                 }
+                if (historyBox && !state.sprintHistory.length) historyBox.style.display = 'none';
                 if (historyBox && state.sprintHistory.length > 0) {
                     historyBox.style.display = 'block';
                     historyList.innerHTML = state.sprintHistory.slice(-5).reverse().map(h => `
@@ -5829,8 +5884,9 @@
                     if (btn) btn.textContent = 'Продолжить';
                     showToast("Таймер экзамена на паузе");
                 } else {
+                    const deadline = Date.now() + variantTimerRemaining * 1000;
                     variantTimerId = setInterval(() => {
-                        variantTimerRemaining--;
+                        variantTimerRemaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
                         updateVariantTimerUI();
                         if (variantTimerRemaining <= 0) {
                             clearInterval(variantTimerId);
@@ -5838,7 +5894,7 @@
                         }
                     }, 1000);
                     if (btn) btn.textContent = 'Пауза';
-                    showToast("Таймер экзамена запущен (235 мин)");
+                    showToast("Таймер экзамена запущен");
                 }
             };
 
@@ -5959,6 +6015,7 @@
                             num, id: t.id, topic: t.topic, userAns: uAns || '—', correctAns: t.answer,
                             pts, maxPts: 1, status: isCorrect ? 'correct' : 'wrong'
                         });
+                        if (isCorrect) recordDailySolveProgress(t.id);
                         if (isCorrect && !state.solvedIds.includes(t.id)) {
                             state.solvedIds.push(t.id);
                             state.xp += 15;
@@ -5973,6 +6030,7 @@
                             num, id: t.id, topic: t.topic, userAns: uAns || '—', correctAns: t.answer,
                             pts, maxPts, status
                         });
+                        if (pts > 0) recordDailySolveProgress(t.id);
                         if (pts > 0 && !state.solvedIds.includes(t.id)) {
                             state.solvedIds.push(t.id);
                             state.xp += pts * 20;
@@ -6169,13 +6227,15 @@
                 const alertEl = document.getElementById(`srs-status-${id}`);
                 if (!t || !input || !alertEl) return;
 
-                const userVal = input.value.trim().toLowerCase().replace(',', '.').replace(/\s+/g, '');
-                const expected = String(t.answer).trim().toLowerCase().replace(',', '.').replace(/\s+/g, '');
+                const userVal = normalizeAnswer(input.value);
+                const expected = normalizeAnswer(t.answer);
 
+                if (!userVal) { showToast('Введите ответ'); input.focus(); return; }
                 if (!state.taskAttempts[id]) {
                     state.taskAttempts[id] = { attempts: 0, solved: false, lastDate: Date.now() };
                 }
                 state.taskAttempts[id].attempts++;
+                state.taskAttempts[id].lastDate = Date.now();
 
                 if (userVal === expected) {
                     state.taskAttempts[id].solved = true;
@@ -6183,7 +6243,7 @@
                         state.solvedIds.push(id);
                     }
                     trackAnalyticsEvent('task_solved', String(t.num));
-                    recordDailySolveProgress();
+                    recordDailySolveProgress(id);
                     delete state.srsQueue[id];
                     saveState();
                     updateDashboard();
@@ -6236,6 +6296,7 @@
             };
 
             window.completeSRSTask = function(id) {
+                recordDailySolveProgress(id);
                 if (!state.solvedIds.includes(id)) {
                     state.solvedIds.push(id);
                 }

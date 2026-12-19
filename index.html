@@ -4972,7 +4972,7 @@
                                 <button type="button" class="btn-minus-chip" onmousedown="event.preventDefault()" onclick="toggleAnswerMinus('ans-${t.id}')" title="Поставить / убрать знак минус (−)">−</button>
                                 <input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
                                     id="ans-${t.id}" value="${escapeHTML(curP1Val)}"
-                                    placeholder="Ответ (напр. -5 или 2,5)"
+                                    placeholder="Введите ответ"
                                     oninput="handlePart1Input(${t.id}, this.value)"
                                     onkeydown="if(event.key==='Enter') checkTaskAnswer(${t.id})" />
                                 <button type="button" class="btn-kbd-toggle" onmousedown="event.preventDefault()" onclick="toggleInputKeyboardMode('ans-${t.id}', this)" title="Переключить клавиатуру: Цифры / Текст" aria-label="Клавиатура">
@@ -6193,7 +6193,7 @@
                             <div class="answer-input-group">
                                 <button type="button" class="btn-minus-chip" onmousedown="event.preventDefault()" onclick="toggleAnswerMinus('srs-ans-${t.id}')" title="Поставить / убрать знак минус (−)">−</button>
                                 <input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-                                    id="srs-ans-${t.id}" placeholder="Ответ (напр. -5 или 2,5)"
+                                    id="srs-ans-${t.id}" placeholder="Введите ответ"
                                     onkeydown="if(event.key==='Enter') checkSRSAnswer(${t.id})" />
                                 <button type="button" class="btn-kbd-toggle" onmousedown="event.preventDefault()" onclick="toggleInputKeyboardMode('srs-ans-${t.id}', this)" title="Переключить клавиатуру: Цифры / Текст" aria-label="Клавиатура">
                                     <svg class="ui-icon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>

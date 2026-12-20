@@ -3108,6 +3108,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             .part2-workspace-box > div:first-child span:first-child {font-size:11px!important}
             .part2-workspace-box > div:first-child {flex-wrap:wrap;gap:4px}
         }
+
+        .score-forecast-card :is(.card-title,#dashScoreStatus) {
+            background:var(--bg-card);
+            border:1px solid var(--border);
+        }
+        [data-theme="dark"] .score-forecast-card {
+            background-color:var(--bg-card);
+            background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20148%22%3E%3Cpath%20fill%3D%22%2317489e%22%20d%3D%22M0%200H160V148C95%20116%20147%2051%2062%2037Q18%2032%200%200%22/%3E%3Cpath%20fill%3D%22%23138c90%22%20d%3D%22M0%200H24C56%2040%20127%204%20133%2084Q137%20124%20160%20130V148C95%20116%20147%2051%2062%2037Q18%2032%200%200%22/%3E%3Cpath%20fill%3D%22%23edb948%22%20d%3D%22M160%20120V130Q131%20114%20130%2081Q127%2052%20110%2037C145%2054%20126%20102%20160%20120%22/%3E%3Cpath%20fill%3D%22%23ffd46a%22%20d%3D%22M137%2012Q138%2020%20145%2021Q138%2022%20137%2030Q136%2022%20129%2021Q136%2020%20137%2012%22/%3E%3Cpath%20fill%3D%22%2353d8d1%22%20d%3D%22M147%2033l2%205%204%201-4%202-2%205-1-5-5-2%205-1z%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20160%20148%22%3E%3Cg%20transform%3D%22rotate%28180%2080%2074%29%22%3E%3Cpath%20fill%3D%22%2317489e%22%20d%3D%22M0%200H160V148C95%20116%20147%2051%2062%2037Q18%2032%200%200%22/%3E%3Cpath%20fill%3D%22%23138c90%22%20d%3D%22M0%200H24C56%2040%20127%204%20133%2084Q137%20124%20160%20130V148C95%20116%20147%2051%2062%2037Q18%2032%200%200%22/%3E%3Cpath%20fill%3D%22%23edb948%22%20d%3D%22M160%20120V130Q131%20114%20130%2081Q127%2052%20110%2037C145%2054%20126%20102%20160%20120%22/%3E%3Cpath%20fill%3D%22%23ffd46a%22%20d%3D%22M137%2012Q138%2020%20145%2021Q138%2022%20137%2030Q136%2022%20129%2021Q136%2020%20137%2012%22/%3E%3Cpath%20fill%3D%22%2353d8d1%22%20d%3D%22M147%2033l2%205%204%201-4%202-2%205-1-5-5-2%205-1z%22/%3E%3C/g%3E%3C/svg%3E");
+            background-position:right top,left bottom;
+            background-size:min(43%,160px) auto,min(36%,130px) auto;
+            color:var(--text-main);
+        }
+        [data-theme="dark"] .score-forecast-card :is(.card-title,.big-metric,.val) {color:var(--text-main)}
+        [data-theme="dark"] .score-forecast-card :is(.big-metric-sub,.label) {color:var(--text-sub)}
+        [data-theme="dark"] .score-forecast-card .score-breakdown-item {
+            background:rgba(23,36,64,.94);
+            border-color:var(--border-strong);
+        }
+        [data-theme="dark"] .score-forecast-card .progress-track {background:var(--border-strong)}
     </style>
 </head>
 <body>
@@ -3452,8 +3471,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <!-- PREDICTED SCORE & GOAL -->
             <div class="card score-forecast-card">
                 <div class="card-header">
-                    <span class="card-title" style="background: #FFFFFF; border: 1px solid #D5E0F0; color: #0F172A; border-radius: var(--radius-md); padding: 6px 12px; display: inline-flex; align-items: center;">Прогноз и цель баллов</span>
-                    <span class="badge" id="dashScoreStatus" style="background: #FFFFFF; border: 1px solid #D5E0F0; color: #0F172A;">Базовый уровень</span>
+                    <span class="card-title" style="border-radius: var(--radius-md); padding: 6px 12px; display: inline-flex; align-items: center;">Прогноз и цель баллов</span>
+                    <span class="badge" id="dashScoreStatus">Базовый уровень</span>
                 </div>
 
                 <div class="big-metric-box">

@@ -26,8 +26,10 @@ def _format_math_fractions(html_str):
 
     # Tokenize outer HTML tags so tags/attributes are never touched
     parts = re.split(r'(<[^>]+>)', html_str)
-    # Math operand: either parenthesized (...) without nested parens, or compact math token
-    num_pat = r'(\([^()]{1,48}\)|(?:[0-9]+(?:[.,][0-9]+)?|[√]?(?:[0-9]+|[A-Za-zπ])|sin|cos|tg|ctg|lg|ln|log)(?:[A-Za-z0-9π√⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ₀₁₂₃₄₅₆₇₈₉′\']*))'
+    # Math operand: parenthesized (...), trig/log call with argument (e.g. sin 80°, cos² x, log₈(x+2), log₈ 16), or compact math token
+    func_pat = r'(?:sin|cos|tg|ctg|lg|ln|log)(?:[²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]+)?(?:\s*\([^()]{1,42}\)|\s*[0-9A-Za-zπαβγθ]+(?:[°⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉′\']*)?)?'
+    tok_pat = r'(?:[0-9]+(?:[.,][0-9]+)?|[√]?(?:[0-9]+|[A-Za-zπαβγθ]))(?:[A-Za-z0-9παβγθ√°⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ₀₁₂₃₄₅₆₇₈₉′\']*)'
+    num_pat = r'(\([^()]{1,48}\)|' + func_pat + r'|' + tok_pat + r')'
     frac_re = re.compile(
         r'(?<![A-Za-zА-Яа-я0-9_/:\.])'
         + num_pat +

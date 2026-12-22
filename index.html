@@ -3317,11 +3317,6 @@ body .toast-glass{bottom:calc(120px + var(--safe-bottom));backdrop-filter:none}
  body #floatingToolsDock{right:0!important;padding:1px!important;border-radius:13px 0 0 13px;border-right:0}
  body #floatingToolsDock button{width:38px;min-height:42px}
  body #mainNav{box-shadow:0 2px 6px #101c3212!important}
- #dashboard .card:has(#dashHeatmap){padding-right:clamp(29px,calc(46px - 3.2vw),36px)!important}
- #dashboard .btn-streak-bg{width:calc(100% - 19px)}
- #dashboard .card:has(#dailyGoalText){padding-right:32px}
- #dashboard .card:has(#dailyGoalText) .btn-streak-bg{width:100%}
- #converter .card:not(.score-forecast-card),#variant>.card,#sprintActiveBox .card,#srs .card:has(.answer-box),body #taskList>.task-card{padding-right:clamp(30px,calc(46px - 3vw),36px)!important}
  #variant .task-card{border:0;padding:12px 0;box-shadow:none}
  #taskList .task-meta>div>.tag,#srs .task-meta>div>.tag, #variant .task-meta>div>.tag{font:600 12px/1.35 var(--reading)!important;letter-spacing:0}
  #taskList .task-meta>.tag:first-child{font-size:12px!important;font-weight:600;letter-spacing:-.02em}
@@ -3382,6 +3377,42 @@ body #taskList .task-meta:has(.tag-solved)>.tag:first-child{max-width:100%}
 body .btn:disabled{opacity:.7}
 html body #aiModal .ai-ask-row input{min-width:0}
 
+
+/* One centre line for the page, answer rows and fixed navigation. */
+body .answer-input-group {align-items:center;min-height:46px;height:auto}
+body .answer-input-group input[type=text]{min-width:0;text-align:center;padding-inline:0}
+body .answer-input-group :is(.btn-kbd-toggle,.btn-minus-chip){flex:0 0 38px;width:38px;min-width:38px;align-self:stretch}
+body .btn.part2-compare {position:relative;justify-content:center;text-align:center;padding-inline:32px}
+body .btn.part2-compare svg {position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+body :is(.btn-full,.btn-check-bg,.btn-sprint-bg,.btn-streak-bg){justify-content:center;text-align:center}
+@media(max-width:680px){
+ body .container {--outer:clamp(10px,3.2vw,14px);--inner:clamp(12px,4vw,16px);width:100%;margin-inline:auto;padding-inline:var(--outer)}
+ body #mainNav {left:0;right:0;margin-inline:auto;width:calc(100% - 20px);max-width:100%;transform:none}
+ body .section.active,body .card,body .task-card,body .answer-box,body .task-search-wrap,body .task-actions-group {min-width:0;max-width:100%}
+ body .card,body .task-card {padding-inline:var(--inner)}
+ body .task-card .task-text,body .card .task-text {text-align:start}
+ body .task-card .task-meta {width:100%;align-items:center}
+ body .answer-box:has(.btn-check-bg){display:grid;grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ body .answer-box :is(.answer-input-group,.btn-check-bg){width:100%;min-width:0;margin-inline:auto}
+ body .task-card .solve-help,body .task-card .solve-more{width:100%;box-sizing:border-box}
+ body .task-card .solve-tool{text-align:center;justify-content:center;min-width:0}
+ #dashboard .card:has(#dailyGoalText) .btn-streak-bg{width:100%}
+ #dashboard .heatmap-filter-row{justify-content:flex-start;flex-wrap:wrap}
+ body .task-card .part2-workspace-box {margin-inline:0;min-width:0}
+ #variant .variant-nav-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ #variant .variant-nav-bar>.btn{min-width:0;width:100%;padding-inline:4px}
+ body #floatingToolsDock{right:0;box-sizing:border-box;width:39px;padding-inline:0;align-items:center}
+ body #floatingToolsDock button{width:38px;min-height:42px}
+ body #taskList>.task-card,#variant>.card,#sprintActiveBox>.card,#srs .card:has(.answer-box),
+ #dashboard .card:has(#dailyGoalText),#dashboard .card:has(#dashHeatmap),#converter .card:not(.score-forecast-card){
+  padding-inline:max(var(--inner),calc(41px - var(--outer)))!important
+ }
+ body #taskList .task-meta,body #taskList .task-text,body #taskList .expert-trap-card{margin-inline:0}
+ #converter #converterGrid{grid-template-columns:minmax(0,1fr)!important} #converter .conv-row-card{min-width:0!important;max-width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ #converter .conv-seg-group{margin-inline-start:auto}
+ #converter .conv-seg-btn{display:inline-flex;justify-content:center;align-items:center}
+ #converter #converterPresets{justify-content:center}
+}
 </style>
 </head>
 <body>

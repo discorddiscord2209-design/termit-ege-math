@@ -3109,6 +3109,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             .part2-workspace-box > div:first-child {flex-wrap:wrap;gap:4px}
         }
 
+        .forecast-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+        .forecast-heading .card-title {font:600 clamp(13px,3.8vw,16px)/1.45 Unbounded,sans-serif;padding:6px 10px;border-radius:12px}
+        #forecastInfo {flex:0 0 44px;height:44px;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--accent-text);border-radius:50%;font:600 19px Unbounded,sans-serif;cursor:pointer}
+        #forecastInfo[aria-expanded=true] {background:var(--accent);color:white}
+        #forecastInfo:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+        #forecastGuide::backdrop {background:rgba(5,14,32,.65)}
+        #forecastGuide .forecast-heading {padding:12px 16px;margin:0;border-bottom:1px solid var(--border)}
+        #forecastGuide button {flex:0 0 42px;height:42px;border-radius:50%;border:0;background:var(--accent-soft);color:var(--accent-text);font-size:25px;cursor:pointer}
+        #forecastGuide .forecast-notes {padding:4px 18px 22px;max-height:60vh;max-height:60dvh;overflow-y:auto;overscroll-behavior:contain}
+        #forecastGuide {position:fixed;inset:0;width:min(440px,92vw);text-align:left;padding:0;margin:auto;border:1px solid var(--border);border-radius:16px;background:var(--bg-card);color:var(--text-sub);font-size:14px;line-height:1.55}
+        #forecastGuide strong {font:600 14px/1.5 Unbounded,sans-serif;color:var(--text-main)}
+        #forecastGuide p {margin:10px 0 0}
+        #forecastExample {color:var(--accent-text);font-weight:600}
+        #dashScoreStatus {display:inline-block;color:var(--text-sub);font-size:13px;font-weight:600;line-height:1.5;padding:6px 10px;border-radius:10px;margin:6px 0}
+        .score-forecast-card .big-metric-box {flex-wrap:wrap}
+        .score-forecast-card .score-breakdown-item .val {font-size:clamp(12px,3.2vw,16px)}
         .score-forecast-card :is(.card-title,#dashScoreStatus) {
             background:var(--bg-card);
             border:1px solid var(--border);
@@ -3470,16 +3486,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <section id="converter" class="section">
             <!-- PREDICTED SCORE & GOAL -->
             <div class="card score-forecast-card">
-                <div class="card-header">
-                    <span class="card-title" style="border-radius: var(--radius-md); padding: 6px 12px; display: inline-flex; align-items: center;">Прогноз и цель баллов</span>
-                    <span class="badge" id="dashScoreStatus">Базовый уровень</span>
+                <div class="forecast-heading">
+                    <span class="card-title">Прогноз и цель баллов</span>
+                    <button id="forecastInfo" type="button" aria-label="Как рассчитывается прогноз баллов" aria-controls="forecastGuide" aria-expanded="false" onclick="toggleForecastGuide()">?</button>
                 </div>
-
+                <dialog id="forecastGuide" aria-labelledby="scoreGuideTitle" onclose="document.getElementById('forecastInfo').setAttribute('aria-expanded','false')">
+                    <div class="forecast-heading"><strong id="scoreGuideTitle">Как складывается прогноз</strong><button type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><div class="forecast-notes">
+                    <p id="forecastExample"></p>
+                    <p><b>Когда появится оценка?</b> После 12 разных задач хотя бы по 4 номерам. Учитываем ответы в тренажёре, повторении, спринте и вариантах. Пропуски не учитываются. Повтор одной карточки не увеличивает число задач.</p>
+                    <p><b>Первая часть.</b> Верно с первой попытки — 1 балл, после ошибки — 0,5, пока не решено — 0. Старые решения без истории первой попытки считаем верными.</p>
+                    <p><b>Вторая часть.</b> Учитываем выставленные за решение баллы, в том числе ноль. Без оценки карточка не участвует.</p>
+                    <p><b>Вес номера.</b> Складываем баллы по номеру и делим на число разных заданий, но минимум на 6. Например, три верных с первой попытки в № 4 дадут 0,5 из 1. После шести задач берём обычное среднее.</p>
+                    <p><b>Итог.</b> Складываем вклад номеров. Непроверенные номера пока дают 0. По шкале ниже берём значение между соседними баллами и округляем итог. Это ориентир по вашей практике, а не гарантированный результат ЕГЭ.</p>
+                </div></dialog>
                 <div class="big-metric-box">
-                    <div id="dashScore" class="big-metric">0</div>
-                    <span class="big-metric-sub">из 100 баллов</span>
+                    <div id="dashScore" class="big-metric">—</div>
+                    <span class="big-metric-sub" id="forecastUnit">Собираем данные</span>
                 </div>
-
+                <div id="dashScoreStatus" aria-live="polite"></div>
                 <div class="progress-track">
                     <div id="goalProgress" class="progress-fill" style="width: 0%;"></div>
                 </div>
@@ -4020,7 +4044,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             // TELEGRAM SHARING ACTIONS
             window.shareScoreToTelegram = function() {
                 triggerHaptic('medium');
-                const score = document.getElementById('dashScore')?.textContent || '78';
+                const score = calculatePredictedScore().testScore;
+                if (score === null) return showToast('Пока мало данных для прогноза');
                 const solved = (state && state.solvedIds) ? state.solvedIds.length : 0;
                 const shareText = `🎯 Мой прогнозируемый балл ЕГЭ по профильной математике: ${score} из 100!
 🔥 Решено прототипов ФИПИ: ${solved}
@@ -4161,6 +4186,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                         state.taskAttempts[id] = {
                             attempts: Math.max(+local.attempts || 0, +remote.attempts || 0),
                             solved: Boolean(local.solved || remote.solved),
+                            firstMiss: local.firstMiss ?? remote.firstMiss,
                             lastDate: Math.max(+local.lastDate || 0, +remote.lastDate || 0)
                         };
                     }
@@ -4503,56 +4529,58 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             };
 
             // ==================== ADAPTIVE LEARNING & PREDICTED SCORE ====================
+            window.toggleForecastGuide = function() {
+                const panel = document.getElementById('forecastGuide');
+                if (!panel.showModal) return window.alert(panel.textContent.trim());
+                panel.showModal();
+                panel.querySelector('.forecast-notes').scrollTop = 0;
+                document.getElementById('forecastInfo').setAttribute('aria-expanded','true');
+            };
             function calculatePredictedScore() {
-                let part1Raw = 0;
-                for (let num = 1; num <= 12; num++) {
-                    const tasksForNum = FIPI_TASKS.filter(t => t.num === num);
-                    const solvedForNum = tasksForNum.filter(t => state.solvedIds.includes(t.id)).length;
-                    if (solvedForNum > 0) part1Raw += 1;
+                const solved = new Set((state.solvedIds || []).map(Number));
+                const groups = new Map();
+                let count = 0;
+                for (const {id, num} of FIPI_TASKS) {
+                    const attempt = state.taskAttempts?.[id];
+                    let points;
+                    if (num <= 12) {
+                        const correct = solved.has(id) || attempt?.solved;
+                        if (!correct && !(attempt?.attempts > 0)) continue;
+                        points = !correct ? 0 : attempt?.firstMiss === true ? 0.5 : 1;
+                    } else {
+                        const grade = state.expertScores?.[id];
+                        if (grade == null || grade === '' || !Number.isFinite(+grade)) continue;
+                        points = Math.max(0, Math.min(MAX_POINTS[num], +grade));
+                    }
+                    const g = groups.get(num) || {sum:0, n:0};
+                    g.sum += points;
+                    g.n++;
+                    groups.set(num,g);
+                    count++;
                 }
+                let part1Raw = 0, gentlemanRaw = 0, advancedRaw = 0;
+                for (const [num,g] of groups) {
+                    // Average credit, discounted until six distinct observations.
+                    const contribution = g.sum / Math.max(6,g.n);
+                    if (num <= 12) part1Raw += contribution;
+                    else if ([13,15,16].includes(num)) gentlemanRaw += contribution;
+                    else advancedRaw += contribution;
+                }
+                const ready = count >= 12 && groups.size >= 4;
+                const totalRaw = Math.min(32,part1Raw + gentlemanRaw + advancedRaw);
+                const floor = Math.floor(totalRaw);
+                const lower = SCORE_SCALE[floor];
+                const upper = SCORE_SCALE[Math.min(32,floor+1)];
+                const testScore = ready ? Math.round(lower+(upper-lower)*(totalRaw-floor)) : null;
+                return {ready,count,coverage:groups.size,part1Raw,gentlemanRaw,advancedRaw,totalRaw,testScore};
+            }
 
-                // Gentleman Set (13, 15, 16)
-                let gentlemanRaw = 0;
-                [13, 15, 16].forEach(num => {
-                    const maxPts = MAX_POINTS[num];
-                    const tasksForNum = FIPI_TASKS.filter(t => t.num === num);
-                    let bestForNum = 0;
-                    tasksForNum.forEach(t => {
-                        if (state.expertScores && state.expertScores[t.id] !== undefined) {
-                            bestForNum = Math.max(bestForNum, state.expertScores[t.id]);
-                        } else if (state.solvedIds.includes(t.id)) {
-                            bestForNum = maxPts;
-                        }
-                    });
-                    gentlemanRaw += Math.min(maxPts, bestForNum);
-                });
-
-                // Advanced Set (14, 17, 18, 19)
-                let advancedRaw = 0;
-                [14, 17, 18, 19].forEach(num => {
-                    const maxPts = MAX_POINTS[num];
-                    const tasksForNum = FIPI_TASKS.filter(t => t.num === num);
-                    let bestForNum = 0;
-                    tasksForNum.forEach(t => {
-                        if (state.expertScores && state.expertScores[t.id] !== undefined) {
-                            bestForNum = Math.max(bestForNum, state.expertScores[t.id]);
-                        } else if (state.solvedIds.includes(t.id)) {
-                            bestForNum = Math.max(bestForNum, 1);
-                        }
-                    });
-                    advancedRaw += Math.min(maxPts, bestForNum);
-                });
-
-                const totalRaw = Math.min(32, part1Raw + gentlemanRaw + advancedRaw);
-                const testScore = SCORE_SCALE[totalRaw] || 0;
-
-                return {
-                    testScore,
-                    totalRaw,
-                    part1Raw,
-                    gentlemanRaw,
-                    advancedRaw
-                };
+            function recordForecastAttempt(id,correct) {
+                const a = state.taskAttempts[id] ||= {attempts:0,solved:false};
+                if (a.firstMiss == null && !a.solved && !state.solvedIds.includes(id)) a.firstMiss = !!a.attempts || !correct;
+                a.attempts = (+a.attempts || 0) + 1;
+                a.lastDate = Date.now();
+                if (correct) a.solved = true;
             }
 
             // ==================== DASHBOARD & HEATMAP ====================
@@ -4578,45 +4606,28 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
                 // Predicted score calculation
                 const pred = calculatePredictedScore();
-                animateCounter(document.getElementById('dashScore'), pred.testScore);
-                
-                const headerScore = document.getElementById('headerScoreVal');
-                if (headerScore) headerScore.textContent = pred.testScore;
-                const headerScoreMob = document.getElementById('headerScoreValMob');
-                if (headerScoreMob) headerScoreMob.textContent = pred.testScore;
-
+                const number = x => (+x.toFixed(2)).toLocaleString('ru-RU');
+                for (const id of ['dashScore','headerScoreVal','headerScoreValMob']) {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = pred.testScore ?? '—';
+                }
+                const setForecast = (id, value) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = value;
+                };
+                setForecast('forecastUnit',pred.ready ? 'из 100 баллов' : 'Собираем данные');
+                const history = 'Разных задач — '+pred.count+' · номеров — '+pred.coverage;
+                setForecast('dashScoreStatus',pred.ready ? history :
+                    'Задачи '+Math.min(pred.count,12)+' из 12  ·  Номера '+Math.min(pred.coverage,4)+' из 4');
+                setForecast('forecastExample',history+'. '+(pred.ready ?
+                    'Вклад трёх групп — '+[pred.part1Raw,pred.gentlemanRaw,pred.advancedRaw].map(number).join(' + ')+
+                    '. Итого около '+number(pred.totalRaw)+' из 32 первичных баллов.' :
+                    'Чтобы увидеть прогноз, решайте разные задания и пробуйте новые номера.'));
                 const progressEl = document.getElementById('goalProgress');
-                if (progressEl) progressEl.style.width = `${Math.min(100, pred.testScore)}%`;
-
-                // Breakdown elements
-                const bd1 = document.getElementById('bdPart1');
-                if (bd1) bd1.textContent = `${pred.part1Raw} / 12`;
-                const bdG = document.getElementById('bdGentleman');
-                if (bdG) bdG.textContent = `${pred.gentlemanRaw} / 6`;
-                const bdA = document.getElementById('bdAdvanced');
-                if (bdA) bdA.textContent = `${pred.advancedRaw} / 14`;
-
-                // Status tag & advice
-                const statusTag = document.getElementById('dashScoreStatus');
-                const adviceText = document.getElementById('dashAdviceText');
-                if (statusTag) {
-                    if (pred.testScore >= 84) {
-                        statusTag.textContent = 'Топ-ВУЗ (84+)';
-                        statusTag.style.color = 'var(--success)';
-                        if (adviceText) adviceText.innerHTML = `Великолепно! Прогноз: <strong>${pred.testScore} баллов</strong>. Отработайте пункт 19(в) и параметры №18 до совершенства.`;
-                    } else if (pred.testScore >= 78) {
-                        statusTag.textContent = 'Джентльмен (82 б.)';
-                        statusTag.style.color = 'var(--accent-text)';
-                        if (adviceText) adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. До заветных 84+ осталось взять +1 балл в №14(а) или №19(а)!`;
-                    } else if (pred.testScore >= 70) {
-                        statusTag.textContent = 'Часть 1 закрыта';
-                        statusTag.style.color = 'var(--warning)';
-                        if (adviceText) adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. Подключайте джентльменский набор: №13 (уравнения), №15 (неравенства), №16 (экономику)!`;
-                    } else {
-                        statusTag.textContent = 'Базовый уровень';
-                        statusTag.style.color = 'var(--text-sub)';
-                        if (adviceText) adviceText.innerHTML = `Прогноз: <strong>${pred.testScore} баллов</strong>. Сфокусируйтесь на ликвидации ошибок в номерах 1–12 через Спринт!`;
-                    }
+                if (progressEl) progressEl.style.width = (pred.ready ? pred.testScore :
+                    100*Math.min(1,pred.count/12,pred.coverage/4))+'%';
+                for (const [id,val,max] of [['bdPart1',pred.part1Raw,12],['bdGentleman',pred.gentlemanRaw,6],['bdAdvanced',pred.advancedRaw,14]]) {
+                    setForecast(id,(pred.ready ? number(val) : '—')+' / '+max);
                 }
 
                 // Accuracy calculation
@@ -5681,12 +5692,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 const expected = normalizeAnswer(t.answer);
 
                 if (!userVal) { showToast('Введите ответ'); input.focus(); return; }
-                if (!state.taskAttempts[id]) {
-                    state.taskAttempts[id] = { attempts: 0, solved: false, lastDate: Date.now() };
-                }
-                state.taskAttempts[id].attempts++;
-                state.taskAttempts[id].lastDate = Date.now();
-
+                recordForecastAttempt(id, userVal === expected);
                 if (userVal === expected) {
                     state.taskAttempts[id].solved = true;
                     if (!state.solvedIds.includes(id)) {
@@ -5731,6 +5737,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
             window.setPart2Score = function(taskId, pts) {
                 state.expertScores[taskId] = pts;
+                updateDashboard();
                 saveState();
             };
 
@@ -5962,6 +5969,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 const expected = normalizeAnswer(t.answer);
                 const isRight = given === expected && given !== '';
 
+                if (given) recordForecastAttempt(t.id,isRight);
                 sprintTimes[t.num] = sprintQuestionElapsed;
                 sprintAnswers[t.id] = {
                     num: t.num,
@@ -6386,6 +6394,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                             num, id: t.id, topic: t.topic, userAns: uAns || '—', correctAns: t.answer,
                             pts, maxPts: 1, status: isCorrect ? 'correct' : 'wrong'
                         });
+                        if (cleanUser) recordForecastAttempt(t.id,isCorrect);
                         if (isCorrect) recordDailySolveProgress(t.id);
                         if (isCorrect && !state.solvedIds.includes(t.id)) {
                             state.solvedIds.push(t.id);
@@ -6602,12 +6611,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                 const expected = normalizeAnswer(t.answer);
 
                 if (!userVal) { showToast('Введите ответ'); input.focus(); return; }
-                if (!state.taskAttempts[id]) {
-                    state.taskAttempts[id] = { attempts: 0, solved: false, lastDate: Date.now() };
-                }
-                state.taskAttempts[id].attempts++;
-                state.taskAttempts[id].lastDate = Date.now();
-
+                recordForecastAttempt(id, userVal === expected);
                 if (userVal === expected) {
                     state.taskAttempts[id].solved = true;
                     if (!state.solvedIds.includes(id)) {

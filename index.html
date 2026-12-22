@@ -3122,10 +3122,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         #forecastGuide strong {font:600 14px/1.5 Unbounded,sans-serif;color:var(--text-main)}
         #forecastGuide p {margin:10px 0 0}
         #forecastExample {color:var(--accent-text);font-weight:600}
-        #dashScoreStatus {display:inline-block;color:var(--text-sub);font-size:13px;font-weight:600;line-height:1.5;padding:6px 10px;border-radius:10px;margin:6px 0}
         .score-forecast-card .big-metric-box {flex-wrap:wrap}
         .score-forecast-card .score-breakdown-item .val {font-size:clamp(12px,3.2vw,16px)}
-        .score-forecast-card :is(.card-title,#dashScoreStatus) {
+        .score-forecast-card .card-title {
             background:var(--bg-card);
             border:1px solid var(--border);
         }
@@ -3491,19 +3490,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                     <button id="forecastInfo" type="button" aria-label="Как рассчитывается прогноз баллов" aria-controls="forecastGuide" aria-expanded="false" onclick="toggleForecastGuide()">?</button>
                 </div>
                 <dialog id="forecastGuide" aria-labelledby="scoreGuideTitle" onclose="document.getElementById('forecastInfo').setAttribute('aria-expanded','false')">
-                    <div class="forecast-heading"><strong id="scoreGuideTitle">Как складывается прогноз</strong><button type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><div class="forecast-notes">
+                    <div class="forecast-heading"><strong id="scoreGuideTitle">Как считаем прогноз</strong><button type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><div class="forecast-notes">
                     <p id="forecastExample"></p>
-                    <p><b>Когда появится оценка?</b> После 12 разных задач хотя бы по 4 номерам. Учитываем ответы в тренажёре, повторении, спринте и вариантах. Пропуски не учитываются. Повтор одной карточки не увеличивает число задач.</p>
-                    <p><b>Первая часть.</b> Верно с первой попытки — 1 балл, после ошибки — 0,5, пока не решено — 0. Старые решения без истории первой попытки считаем верными.</p>
-                    <p><b>Вторая часть.</b> Учитываем выставленные за решение баллы, в том числе ноль. Без оценки карточка не участвует.</p>
-                    <p><b>Вес номера.</b> Складываем баллы по номеру и делим на число разных заданий, но минимум на 6. Например, три верных с первой попытки в № 4 дадут 0,5 из 1. После шести задач берём обычное среднее.</p>
-                    <p><b>Итог.</b> Складываем вклад номеров. Непроверенные номера пока дают 0. По шкале ниже берём значение между соседними баллами и округляем итог. Это ориентир по вашей практике, а не гарантированный результат ЕГЭ.</p>
+                    <p><b>Когда появится прогноз?</b> Ответь на 12 разных задач хотя бы по 4 номерам. Например, попробуй по 3 задачи из № 1, 2, 3 и 4. Ошибаться можно. Пропуски не считаются.</p>
+                    <p><b>Как считаются ответы?</b> В первой части за верный ответ с первой попытки получаешь 1 балл, после ошибки — 0,5. Если пока не решил — 0. Старые верные ответы без истории попыток дают 1 балл.</p>
+                    <p>Во второй части берём баллы за решение. Если оценки нет, задачу пропускаем.</p>
+                    <p><b>Почему балл растёт постепенно?</b> По каждому номеру сначала делим сумму баллов на 6. Например, если с первой попытки решить 3 разные задачи № 4, они дадут 0,5 балла из 1. После шестой задачи берём среднее по всем задачам этого номера.</p>
+                    <p>Повтор той же задачи не добавляет ещё одну. Учитываем тренажёр, повторение, спринт и варианты.</p>
+                    <p><b>Как получается итог?</b> Складываем баллы по всем номерам. За номера, которые ты ещё не пробовал, пока ставим 0. Переводим сумму по шкале ЕГЭ и округляем. На экзамене результат может отличаться.</p>
                 </div></dialog>
                 <div class="big-metric-box">
                     <div id="dashScore" class="big-metric">—</div>
-                    <span class="big-metric-sub" id="forecastUnit">Собираем данные</span>
+                    <span class="big-metric-sub" >из 100 баллов</span>
                 </div>
-                <div id="dashScoreStatus" aria-live="polite"></div>
                 <div class="progress-track">
                     <div id="goalProgress" class="progress-fill" style="width: 0%;"></div>
                 </div>
@@ -4615,17 +4614,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
                     const el = document.getElementById(id);
                     if (el) el.textContent = value;
                 };
-                setForecast('forecastUnit',pred.ready ? 'из 100 баллов' : 'Собираем данные');
-                const history = 'Разных задач — '+pred.count+' · номеров — '+pred.coverage;
-                setForecast('dashScoreStatus',pred.ready ? history :
-                    'Задачи '+Math.min(pred.count,12)+' из 12  ·  Номера '+Math.min(pred.coverage,4)+' из 4');
-                setForecast('forecastExample',history+'. '+(pred.ready ?
-                    'Вклад трёх групп — '+[pred.part1Raw,pred.gentlemanRaw,pred.advancedRaw].map(number).join(' + ')+
-                    '. Итого около '+number(pred.totalRaw)+' из 32 первичных баллов.' :
-                    'Чтобы увидеть прогноз, решайте разные задания и пробуйте новые номера.'));
+                const history = 'Задач в расчёте — '+pred.count+'. Разных номеров — '+pred.coverage+'.';
+                setForecast('forecastExample',pred.ready ?
+                    history+' Твой результат — '+number(pred.totalRaw)+' из 32 первичных баллов. По шкале ЕГЭ это '+pred.testScore+' из 100.' :
+                    'Твой прогресс до первого прогноза. Задачи — '+Math.min(pred.count,12)+' из 12. Номера — '+Math.min(pred.coverage,4)+' из 4.');
                 const progressEl = document.getElementById('goalProgress');
-                if (progressEl) progressEl.style.width = (pred.ready ? pred.testScore :
-                    100*Math.min(1,pred.count/12,pred.coverage/4))+'%';
+                if (progressEl) {
+                    progressEl.parentElement.hidden = !pred.ready;
+                    progressEl.style.width = (pred.testScore ?? 0)+'%';
+                }
                 for (const [id,val,max] of [['bdPart1',pred.part1Raw,12],['bdGentleman',pred.gentlemanRaw,6],['bdAdvanced',pred.advancedRaw,14]]) {
                     setForecast(id,(pred.ready ? number(val) : '—')+' / '+max);
                 }

@@ -7914,6 +7914,31 @@ body :is(.btn-full,.btn-check-bg,.btn-sprint-bg,.btn-streak-bg){justify-content:
             let aiBusy = false;
             const aiSessionCache = {};
 
+            // Preserve semantic math when converting task HTML to AI plain text.
+            function taskMathToText(value) {
+                const spans = [];
+                const mathSpans = {
+                    'mfrac': ['(', ')'],
+                    'mfrac-num': ['(', ')'],
+                    'mfrac-den': ['/(', ')'],
+                    'mvec': ['vec(', ')'],
+                };
+                return String(value ?? '').replace(/<\/?(?:span|sup|sub|br|p|b|strong|code)(?:\s+[^<>]*?)?\s*\/?>/gi, tag => {
+                    if (/^<span\b/i.test(tag)) {
+                        const cls = tag.match(/\bclass\s*=\s*["']([^"']+)["']/i)?.[1];
+                        const pair = mathSpans[cls] || ['', ''];
+                        spans.push(pair[1]);
+                        return pair[0];
+                    }
+                    if (/^<\/span\s*>$/i.test(tag)) return spans.pop() || '';
+                    if (/^<sup\b/i.test(tag)) return '^(';
+                    if (/^<sub\b/i.test(tag)) return '_(';
+                    if (/^<\/(?:sup|sub)\s*>$/i.test(tag)) return ')';
+                    if (/^<br\b|^<\/p\s*>$/i.test(tag)) return '\n';
+                    return '';
+                }).replace(/&(?:lt|gt|amp|nbsp);/g, entity => ({'&lt;':'<','&gt;':'>','&amp;':'&','&nbsp;':' '})[entity]).trim();
+            }
+
             function formatPart2CheckHtml(rawText) {
                 let safe = escapeHTML(String(rawText || '').trim());
                 safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
@@ -7975,8 +8000,8 @@ body :is(.btn-full,.btn-check-bg,.btn-sprint-bg,.btn-streak-bg){justify-content:
                                 id: t.id,
                                 num: t.num,
                                 topic: t.topic,
-                                text: String(t.text || '').replace(/<[^>]+>/g, ''),
-                                solution: String(t.solution || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''),
+                                text: taskMathToText(t.text),
+                                solution: taskMathToText(t.solution),
                                 answer: t.answer,
                             },
                         }),
@@ -8050,7 +8075,7 @@ body :is(.btn-full,.btn-check-bg,.btn-sprint-bg,.btn-streak-bg){justify-content:
                 const t = FIPI_TASKS.find(x => x.id === currentAiTaskId);
                 const box = document.getElementById('aiResponseBox');
                 if (!t || !box) return;
-                box.innerHTML = `<strong>Подсказка к задаче №${t.num}:</strong><br>${escapeHTML(String(t.hint || 'Внимательно выпиши все данные из условия и проверь формулы.').replace(/<[^>]+>/g, ''))}`;
+                box.innerHTML = `<strong>Подсказка к задаче №${t.num}:</strong><br>${escapeHTML(taskMathToText(t.hint || 'Внимательно выпиши все данные из условия и проверь формулы.'))}`;
             };
 
             function formatAiResponseHtml(rawText) {
@@ -8070,7 +8095,7 @@ body :is(.btn-full,.btn-check-bg,.btn-sprint-bg,.btn-streak-bg){justify-content:
                 if (numBadge) numBadge.textContent = `Задача №${t.num}`;
                 const preview = document.getElementById('aiTaskPreview');
                 if (preview) {
-                    const shortText = String(t.text || '').replace(/<[^>]+>/g, '');
+                    const shortText = taskMathToText(t.text);
                     preview.textContent = `№${t.num}: ${shortText.length > 150 ? shortText.slice(0, 150) + '…' : shortText}`;
                 }
                 const figWrap = document.getElementById('aiTaskFigWrap');
@@ -8185,10 +8210,10 @@ body :is(.btn-full,.btn-check-bg,.btn-sprint-bg,.btn-streak-bg){justify-content:
                                 id: t.id,
                                 num: t.num,
                                 topic: t.topic,
-                                text: String(t.text || '').replace(/<[^>]+>/g, ''),
-                                hint: String(t.hint || '').replace(/<[^>]+>/g, ''),
-                                trap: String(t.trap || '').replace(/<[^>]+>/g, ''),
-                                solution: String(t.solution || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''),
+                                text: taskMathToText(t.text),
+                                hint: taskMathToText(t.hint),
+                                trap: taskMathToText(t.trap),
+                                solution: taskMathToText(t.solution),
                                 answer: t.answer,
                             },
                         }),

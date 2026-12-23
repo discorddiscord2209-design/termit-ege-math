@@ -18,6 +18,10 @@ sys.path.insert(0, SCRIPT_DIR)
 
 from tasks_data import TASKS
 from figures_data import FIGURES
+from ai_task_bank import build_worker_bank
+
+# Export from unformatted source: a visual formatter must not change the AI bank.
+_worker_bank_payload = build_worker_bank(TASKS)
 
 def _format_math_fractions(html_str):
     """Convert plain-text math divisions like a/b or (x+1)/(x-2) into stacked .mfrac spans."""
@@ -7478,6 +7482,31 @@ HTML_CONTENT = """<!DOCTYPE html>
             let aiBusy = false;
             const aiSessionCache = {};
 
+            // Preserve semantic math when converting task HTML to AI plain text.
+            function taskMathToText(value) {
+                const spans = [];
+                const mathSpans = {
+                    'mfrac': ['(', ')'],
+                    'mfrac-num': ['(', ')'],
+                    'mfrac-den': ['/(', ')'],
+                    'mvec': ['vec(', ')'],
+                };
+                return String(value ?? '').replace(/<\\/?(?:span|sup|sub|br|p|b|strong|code)(?:\\s+[^<>]*?)?\\s*\\/?>/gi, tag => {
+                    if (/^<span\\b/i.test(tag)) {
+                        const cls = tag.match(/\\bclass\\s*=\\s*["']([^"']+)["']/i)?.[1];
+                        const pair = mathSpans[cls] || ['', ''];
+                        spans.push(pair[1]);
+                        return pair[0];
+                    }
+                    if (/^<\\/span\\s*>$/i.test(tag)) return spans.pop() || '';
+                    if (/^<sup\\b/i.test(tag)) return '^(';
+                    if (/^<sub\\b/i.test(tag)) return '_(';
+                    if (/^<\\/(?:sup|sub)\\s*>$/i.test(tag)) return ')';
+                    if (/^<br\\b|^<\\/p\\s*>$/i.test(tag)) return '\\n';
+                    return '';
+                }).replace(/&(?:lt|gt|amp|nbsp);/g, entity => ({'&lt;':'<','&gt;':'>','&amp;':'&','&nbsp;':' '})[entity]).trim();
+            }
+
             function formatPart2CheckHtml(rawText) {
                 let safe = escapeHTML(String(rawText || '').trim());
                 safe = safe.replace(/\\*\\*(.+?)\\*\\*/g, '<strong>$1</strong>');
@@ -7539,8 +7568,8 @@ HTML_CONTENT = """<!DOCTYPE html>
                                 id: t.id,
                                 num: t.num,
                                 topic: t.topic,
-                                text: String(t.text || '').replace(/<[^>]+>/g, ''),
-                                solution: String(t.solution || '').replace(/<br\\s*\\/?>/gi, '\\n').replace(/<[^>]+>/g, ''),
+                                text: taskMathToText(t.text),
+                                solution: taskMathToText(t.solution),
                                 answer: t.answer,
                             },
                         }),
@@ -7614,7 +7643,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                 const t = FIPI_TASKS.find(x => x.id === currentAiTaskId);
                 const box = document.getElementById('aiResponseBox');
                 if (!t || !box) return;
-                box.innerHTML = `<strong>Подсказка к задаче №${t.num}:</strong><br>${escapeHTML(String(t.hint || 'Внимательно выпиши все данные из условия и проверь формулы.').replace(/<[^>]+>/g, ''))}`;
+                box.innerHTML = `<strong>Подсказка к задаче №${t.num}:</strong><br>${escapeHTML(taskMathToText(t.hint || 'Внимательно выпиши все данные из условия и проверь формулы.'))}`;
             };
 
             function formatAiResponseHtml(rawText) {
@@ -7634,7 +7663,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                 if (numBadge) numBadge.textContent = `Задача №${t.num}`;
                 const preview = document.getElementById('aiTaskPreview');
                 if (preview) {
-                    const shortText = String(t.text || '').replace(/<[^>]+>/g, '');
+                    const shortText = taskMathToText(t.text);
                     preview.textContent = `№${t.num}: ${shortText.length > 150 ? shortText.slice(0, 150) + '…' : shortText}`;
                 }
                 const figWrap = document.getElementById('aiTaskFigWrap');
@@ -7749,10 +7778,10 @@ HTML_CONTENT = """<!DOCTYPE html>
                                 id: t.id,
                                 num: t.num,
                                 topic: t.topic,
-                                text: String(t.text || '').replace(/<[^>]+>/g, ''),
-                                hint: String(t.hint || '').replace(/<[^>]+>/g, ''),
-                                trap: String(t.trap || '').replace(/<[^>]+>/g, ''),
-                                solution: String(t.solution || '').replace(/<br\\s*\\/?>/gi, '\\n').replace(/<[^>]+>/g, ''),
+                                text: taskMathToText(t.text),
+                                hint: taskMathToText(t.hint),
+                                trap: taskMathToText(t.trap),
+                                solution: taskMathToText(t.solution),
                                 answer: t.answer,
                             },
                         }),
@@ -7968,26 +7997,7 @@ with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
 
 # Export compact authentic task bank for Cloudflare Worker (prevents AI cache poisoning & client tampering)
 _worker_bank_path = os.path.join(SCRIPT_DIR, "cf_worker", "src", "tasks_bank.json")
-def _strip_tags_for_bank(s):
-    if not isinstance(s, str):
-        return ""
-    s = re.sub(r'<br\s*/?>', '\n', s, flags=re.I)
-    s = re.sub(r'<[^>]+>', '', s)
-    return s.strip()
-
-_bank_payload = {
-    str(_t["id"]): [
-        int(_t.get("num") or 0),
-        str(_t.get("topic") or ""),
-        _strip_tags_for_bank(_t.get("text") or ""),
-        _strip_tags_for_bank(_t.get("hint") or ""),
-        _strip_tags_for_bank(_t.get("trap") or ""),
-        _strip_tags_for_bank(_t.get("solution") or ""),
-        str(_t.get("answer") or ""),
-    ]
-    for _t in TASKS
-}
 with open(_worker_bank_path, "w", encoding="utf-8") as _bf:
-    json.dump(_bank_payload, _bf, ensure_ascii=False, separators=(",", ":"))
+    json.dump(_worker_bank_payload, _bf, ensure_ascii=False, separators=(",", ":"))
 
 print(f"Successfully generated complete Tier-1 index.html: {OUTPUT_FILE} (size: {len(final_html)} bytes)")

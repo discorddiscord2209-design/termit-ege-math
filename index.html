@@ -3464,6 +3464,18 @@ body.earned30 .lit+.term-fire,body.earned30 header.glass #headerStreakPill.activ
 [data-theme=dark] .earned60 #dashboard .profile-hero-card::before{filter:invert(1) hue-rotate(180deg);mix-blend-mode:screen;opacity:.52}
 #legendTitle{display:none}
 .earned100 #legendTitle{display:block;color:var(--accent-text);font:600 12px Unbounded;margin:10px 0}
+
+#f-log .formula-math{display:inline-block;vertical-align:middle;white-space:normal;overflow:visible}
+#f-log .formula-math sup,#f-log .formula-math sub,.pow-ref p sup{font-size:.72em;vertical-align:super;line-height:0}
+#f-log .formula-math sub{vertical-align:sub}
+#f-log .formula-card{min-width:0}
+#f-log .formula-grid{align-items:start}
+.pow-ref .formula-math{white-space:nowrap}
+.pow-ref h5{font:600 13px/1.5 Unbounded,sans-serif;margin:16px 0 4px;color:var(--text-main)}
+.pow-ref p{font:400 14px/1.45 var(--reading);color:var(--text-sub);margin:4px 0 9px}
+.pow-ref .formula-code{padding:7px 8px;justify-content:center}
+.pow-ref .mfrac{font-size:.95em;line-height:1.35}
+@media(max-width:360px){body #f-log .pow-ref .formula-math{font-size:17px!important}}
 </style>
 </head>
 <body>
@@ -4141,15 +4153,7 @@ body.earned30 .lit+.term-fire,body.earned30 header.glass #headerStreakPill.activ
                 <div id="f-log" class="formula-pane" style="display:none;">
                     <div class="formula-grid">
                         <div class="formula-card">
-                            <h4>Свойства степеней</h4>
-                            <div class="formula-code"><span class="formula-math">a<sup>x</sup> · a<sup>y</sup> = a<sup>x+y</sup></span></div>
-                            <div class="formula-code"><span class="formula-math"><span class="mfrac"><span class="mfrac-num">a<sup>x</sup></span><span class="mfrac-den">a<sup>y</sup></span></span> = a<sup>x−y</sup></span></div>
-                            <div class="formula-code"><span class="formula-math">(a<sup>x</sup>)<sup>y</sup> = a<sup>xy</sup></span><span class="formula-note">(ab)<sup>x</sup> = a<sup>x</sup> · b<sup>x</sup></span></div>
-                            <div class="formula-code"><span class="formula-math">a<sup>−x</sup> = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">a<sup>x</sup></span></span></span></div>
-                            <div class="formula-code"><span class="formula-math">a<sup>m/n</sup> = <sup>n</sup>√(a<sup>m</sup>)</span></div>
-                        </div>
-                        <div class="formula-card">
-                            <h4>Свойства логарифмов</h4>
+                            <h4>Свойства степеней</h4><div class="pow-ref"><h5>Одинаковые основания</h5><p>a &gt; 0, x и y — любые действительные числа.</p><div class="formula-code"><span class="formula-math">a<sup>x</sup> · a<sup>y</sup> = a<sup>x + y</sup></span></div><div class="formula-code"><span class="formula-math"><span class="mfrac"><span class="mfrac-num">a<sup>x</sup></span><span class="mfrac-den">a<sup>y</sup></span></span> = a<sup>x − y</sup></span></div><div class="formula-code"><span class="formula-math">(a<sup>x</sup>)<sup>y</sup> = a<sup>xy</sup></span></div><h5>Одинаковые показатели</h5><p>a &gt; 0, b &gt; 0, x — любое действительное число.</p><div class="formula-code"><span class="formula-math">(ab)<sup>x</sup> = a<sup>x</sup> · b<sup>x</sup></span></div><div class="formula-code"><span class="formula-math">(<span class="mfrac"><span class="mfrac-num">a</span><span class="mfrac-den">b</span></span>)<sup>x</sup> = <span class="mfrac"><span class="mfrac-num">a<sup>x</sup></span><span class="mfrac-den">b<sup>x</sup></span></span></span></div><h5>Отрицательный показатель</h5><p>a &gt; 0, b &gt; 0, x — любое действительное число.</p><div class="formula-code"><span class="formula-math">a<sup>−x</sup> = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">a<sup>x</sup></span></span></span></div><div class="formula-code"><span class="formula-math">(<span class="mfrac"><span class="mfrac-num">a</span><span class="mfrac-den">b</span></span>)<sup>−x</sup> = (<span class="mfrac"><span class="mfrac-num">b</span><span class="mfrac-den">a</span></span>)<sup>x</sup></span></div><h5>Ноль и единица</h5><p>Для любого действительного a</p><div class="formula-code"><span class="formula-math">a<sup>1</sup> = a</span></div><div class="formula-code"><span class="formula-math">a<sup>0</sup> = 1,  a ≠ 0</span></div><div class="formula-code"><span class="formula-math">1<sup>a</sup> = 1</span></div><div class="formula-code"><span class="formula-math">0<sup>a</sup> = 0,  a &gt; 0</span></div><p>В школьной математике 0<sup>0</sup> и ноль в отрицательной степени не определены.</p><h5>Дробный показатель</h5><p>a &gt; 0, m — целое число, n — целое число, n ≥ 2.</p><div class="formula-code"><span class="formula-math">a<sup>1/n</sup> = <sup>n</sup>√a</span></div><div class="formula-code"><span class="formula-math">a<sup>m/n</sup> = <sup>n</sup>√(a<sup>m</sup>)</span></div><div class="formula-code"><span class="formula-math">a<sup>m/n</sup> = (<sup>n</sup>√a)<sup>m</sup></span></div><div class="formula-code"><span class="formula-math">a<sup>−m/n</sup> = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den"><sup>n</sup>√(a<sup>m</sup>)</span></span></span></div><h5>Знак и скобки</h5><p>a — любое действительное число, k — целое число, k ≥ 1.</p><div class="formula-code"><span class="formula-math">(−a)<sup>2k</sup> = a<sup>2k</sup></span></div><div class="formula-code"><span class="formula-math">(−a)<sup>2k + 1</sup> = −a<sup>2k + 1</sup></span></div><div class="formula-code"><span class="formula-math">(−2)<sup>2</sup> = 4,  −2<sup>2</sup> = −4</span></div><h5>Корень из степени</h5><p>a — любое действительное число, k — целое число, k ≥ 1.</p><div class="formula-code"><span class="formula-math">√(a<sup>2</sup>) = |a|</span></div><div class="formula-code"><span class="formula-math"><sup>2k</sup>√(a<sup>2k</sup>) = |a|</span></div><div class="formula-code"><span class="formula-math"><sup>2k+1</sup>√(a<sup>2k+1</sup>) = a</span></div><p>Например, √((−3)<sup>2</sup>) = 3. При извлечении корня чётной степени нужен модуль.</p></div></div><div class="formula-card"><h4>Свойства логарифмов</h4>
                             <div class="formula-code"><span class="formula-math">log<sub>a</sub>(x · y) = log<sub>a</sub> x + log<sub>a</sub> y</span></div>
                             <div class="formula-code"><span class="formula-math">log<sub>a</sub>(<span class="mfrac"><span class="mfrac-num">x</span><span class="mfrac-den">y</span></span>) = log<sub>a</sub> x − log<sub>a</sub> y</span></div>
                             <div class="formula-code"><span class="formula-math">log<sub>a</sub>(x<sup>k</sup>) = k · log<sub>a</sub> x</span></div>

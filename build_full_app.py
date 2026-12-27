@@ -3403,7 +3403,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                 <div class="card-header">
                     <div>
                         <span class="card-title">Полный вариант КИМ ЕГЭ 2026</span>
-                        <p id="activeVariantSubtitle" style="font-size: 12.5px; color: var(--text-muted); margin-top: 3px;">Вариант №1 — Демоверсия ФИПИ 2026</p>
+                        <p id="activeVariantSubtitle" style="font-size: 12.5px; color: var(--text-muted); margin-top: 3px;">Вариант №1 — Тренировочный вариант TERMIT</p>
                     </div>
                     <div id="variantTimerDisplay" class="variant-timer-badge">
                         03:55:00
@@ -3829,7 +3829,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                 <div style="flex: 1; min-width: 0;">
                     <div class="ai-greet-bubble">Привет! Давай разберём задачу?</div>
                     <h3 style="font-size: 14px; font-weight: 700; margin: 0; color: var(--text-main); line-height: 1.25;">ИИ-репетитор Термит</h3>
-                    <span class="ai-quota-pill" id="aiQuotaBadge" onclick="if(!state.subscription?.active){ closeAiTutor(); showProModal('ai_limit'); }" style="cursor: pointer;">Базовый: 2 в день (в PRO безлимит)</span>
+                    <span class="ai-quota-pill" id="aiQuotaBadge" onclick="openAiProOffer()" style="cursor: pointer;">Базовый: 2 в день (в PRO безлимит)</span>
                 </div>
                 <button type="button" class="icon-btn" onclick="closeAiTutor()" aria-label="Закрыть" style="width: 28px; height: 28px; flex-shrink: 0;">
                     <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -3857,7 +3857,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                     <div class="ai-response-box" id="aiResponseBox">Выбери кнопку выше или задай свой вопрос — разберу решение максимально простым языком!</div>
                 </div>
                 <div id="aiLimitCta" style="display: none; margin-top: 10px;">
-                    <button type="button" class="btn btn-primary btn-full" onclick="closeAiTutor(); showProModal('ai_limit');">Открыть безлимитный ИИ в PRO</button>
+                    <button type="button" class="btn btn-primary btn-full" onclick="openAiProOffer()">Открыть безлимитный ИИ в PRO</button>
                 </div>
                 <div class="ai-ask-row">
                     <input type="text" id="aiQuestionInput" maxlength="400" placeholder="Спроси о задаче..." onkeydown="if(event.key==='Enter') submitAiQuestion()" />
@@ -4670,7 +4670,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                 }
             });
 
-            let myReferralLink = 'https://t.me/Terrmitege_bot';
+            let myReferralLink = '';
             let userHasPro = false;
             let freeSprintsUsed = 0;
             let nextFreeSprintAt = 0;
@@ -4751,12 +4751,46 @@ HTML_CONTENT = """<!DOCTYPE html>
                 }
             };
 
-            window.shareReferralInvite = function() {
+            function verifiedReferralLink(value) {
+                try {
+                    const url = new URL(value);
+                    const bot = url.pathname.split('/').filter(Boolean)[0];
+                    const token = url.searchParams.get('start') || url.searchParams.get('startapp');
+                    return url.protocol === 'https:' && url.hostname === 't.me' &&
+                        bot?.toLowerCase() === 'terrmitege_bot' && token?.trim() ? url.href : '';
+                } catch (e) { return ''; }
+            }
+            let referralLoading = false;
+            window.shareReferralInvite = async function() {
                 triggerHaptic('medium');
-                const txt = 'Готовься к профильному ЕГЭ по математике в TERMIT ЕГЭ — 1022 задания ФИПИ!';
+                if (!tg?.initData) {
+                    showToast('Персональная ссылка доступна при открытии приложения в Telegram.');
+                    return;
+                }
+                if (!myReferralLink) {
+                    if (referralLoading) { showToast('Загружаем персональную ссылку…'); return; }
+                    referralLoading = true;
+                    showToast('Загружаем персональную ссылку…');
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 12000);
+                    try {
+                        const response = await fetch(PROGRESS_API_URL, {
+                            headers: { 'X-Tg-Init-Data': tg.initData }, cache: 'no-store', signal: controller.signal
+                        });
+                        if (!response.ok) throw new Error('Referral unavailable');
+                        const data = await response.json();
+                        myReferralLink = verifiedReferralLink(data?.subscription?.ref_link) || myReferralLink;
+                        if (!myReferralLink) throw new Error('Referral missing');
+                        showToast('Ссылка готова. Нажмите «Пригласить» ещё раз.');
+                    } catch (e) {
+                        showToast(myReferralLink ? 'Ссылка готова. Нажмите «Пригласить» ещё раз.' : 'Не удалось получить ссылку. Попробуйте ещё раз.');
+                    } finally { clearTimeout(timer); referralLoading = false; }
+                    return;
+                }
+                const txt = 'Готовься к профильному ЕГЭ по математике в TERMIT ЕГЭ — 1224 задания!';
                 const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(myReferralLink)}&text=${encodeURIComponent(txt)}`;
-                if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-                else window.open(shareUrl, '_blank');
+                if (tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+                else window.open(shareUrl, '_blank', 'noopener,noreferrer');
             };
 
             window.loadLeaderboard = function(manual = false) {
@@ -4770,7 +4804,9 @@ HTML_CONTENT = """<!DOCTYPE html>
                         if (!res || !res.ok || !Array.isArray(res.top) || res.top.length === 0) {
                             const emptyMsg = (res && res.status === 401)
                                 ? 'Рейтинг участников доступен при открытии приложения внутри Telegram.'
-                                : 'Пока нет участников в рейтинге — решите первую задачу.';
+                                : (res?.ok && Array.isArray(res.top) && res.top.length === 0)
+                                    ? 'Пока нет участников в рейтинге — решите первую задачу.'
+                                    : 'Не удалось загрузить рейтинг. Попробуйте ещё раз.';
                             listEl.innerHTML = `<div class="lb-empty">${emptyMsg}</div>`;
                             return;
                         }
@@ -5598,6 +5634,11 @@ HTML_CONTENT = """<!DOCTYPE html>
             };
 
             window.markPart2Solved = function(taskId) {
+                if (!(Number(state.expertScores[taskId]) > 0)) {
+                    saveState();
+                    showToast('Оценка 0 б. сохранена. Задача не засчитана как решённая.');
+                    return;
+                }
                 if (!state.solvedIds.includes(taskId)) {
                     state.solvedIds.push(taskId);
                 }
@@ -6003,12 +6044,12 @@ HTML_CONTENT = """<!DOCTYPE html>
 
             // ==================== REAL EXAM SIMULATOR (235 MIN) ====================
             const CURATED_VARIANTS = [
-                { id: 'v1', name: 'Вариант №1', desc: 'Демоверсия ФИПИ 2026', offset: 0, stride: 1 },
-                { id: 'v2', name: 'Вариант №2', desc: 'Основная волна — Центр', offset: 1, stride: 1 },
-                { id: 'v3', name: 'Вариант №3', desc: 'Досрочная волна ФИПИ', offset: 2, stride: 1 },
-                { id: 'v4', name: 'Вариант №4', desc: 'Основная волна — Сибирь', offset: 3, stride: 1 },
-                { id: 'v5', name: 'Вариант №5', desc: 'Основная волна — Восток', offset: 4, stride: 1 },
-                { id: 'v6', name: 'Вариант №6', desc: 'Резервный день ФИПИ', offset: 5, stride: 1 },
+                { id: 'v1', name: 'Вариант №1', desc: 'Тренировочный вариант TERMIT', offset: 0, stride: 1 },
+                { id: 'v2', name: 'Вариант №2', desc: 'Тренировочный вариант TERMIT', offset: 1, stride: 1 },
+                { id: 'v3', name: 'Вариант №3', desc: 'Тренировочный вариант TERMIT', offset: 2, stride: 1 },
+                { id: 'v4', name: 'Вариант №4', desc: 'Тренировочный вариант TERMIT', offset: 3, stride: 1 },
+                { id: 'v5', name: 'Вариант №5', desc: 'Тренировочный вариант TERMIT', offset: 4, stride: 1 },
+                { id: 'v6', name: 'Вариант №6', desc: 'Тренировочный вариант TERMIT', offset: 5, stride: 1 },
                 { id: 'v7', name: 'Вариант №7', desc: 'Джентльмен 80+ фокус', offset: 6, stride: 1 },
                 { id: 'v8', name: 'Вариант №8', desc: 'Профи Максимум 90+', offset: 7, stride: 1 },
                 { id: 'v9', name: 'Вариант №9', desc: 'Тренировочный сборник', offset: 8, stride: 1 },
@@ -6080,7 +6121,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                 const subEl = document.getElementById('activeVariantSubtitle');
                 if (subEl) {
                     subEl.innerHTML = preset
-                        ? `Открыт <strong style="color: var(--text-main);">${preset.name} (${preset.desc})</strong> — 19 заданий ФИПИ`
+                        ? `Открыт <strong style="color: var(--text-main);">${preset.name} (${preset.desc})</strong> — 19 заданий из банка TERMIT`
                         : `Собран <strong style="color: var(--text-main);">Случайный вариант КИМ</strong> — 19 уникальных прототипов из ${FIPI_TASKS.length}`;
                 }
 
@@ -7375,66 +7416,80 @@ HTML_CONTENT = """<!DOCTYPE html>
                 }
             });
 
+            // Parse decimal arithmetic explicitly; never execute calculator text as code.
+            function evaluateCalcExpression(raw) {
+                const text = String(raw).replace(/×/g, '*').replace(/−/g, '-').replace(/,/g, '.');
+                if (!text || text.length > 256) throw new Error('Invalid expression');
+                let pos = 0;
+                const fail = () => { throw new Error('Invalid expression'); };
+                function atom() {
+                    const c = text[pos];
+                    if (c === '+' || c === '-') { pos++; const val = atom(); return c === '-' ? -val : val; }
+                    if (c === '(') { pos++; const val = sum(); if (text[pos++] !== ')') fail(); return val; }
+                    const m = /^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/.exec(text.slice(pos));
+                    if (!m) fail();
+                    pos += m[0].length;
+                    const val = Number(m[0]);
+                    if (!Number.isFinite(val)) fail();
+                    return val;
+                }
+                function product() {
+                    let val = atom();
+                    while (text[pos] === '*' || text[pos] === '/') {
+                        const op = text[pos++], right = atom();
+                        if (op === '/' && right === 0) fail();
+                        val = op === '*' ? val * right : val / right;
+                        if (!Number.isFinite(val)) fail();
+                    }
+                    return val;
+                }
+                function sum() {
+                    let val = product();
+                    while (text[pos] === '+' || text[pos] === '-') {
+                        const op = text[pos++], right = product();
+                        val = op === '+' ? val + right : val - right;
+                        if (!Number.isFinite(val)) fail();
+                    }
+                    return val;
+                }
+                const result = sum();
+                if (pos !== text.length || !Number.isFinite(result)) fail();
+                return result;
+            }
+
             window.calcInput = function(key) {
                 playClickSound();
                 const disp = document.getElementById('calcDisplay');
                 if (!disp) return;
-
                 if (key === 'C') {
                     calcExpr = '';
                     disp.textContent = '0';
                     return;
                 }
-
                 if (key === 'DEL' || key === 'BACKSPACE') {
-                    if (calcExpr.length > 0) {
-                        calcExpr = calcExpr.slice(0, -1);
-                        disp.textContent = calcExpr.length > 0 ? calcExpr : '0';
-                    } else {
-                        disp.textContent = '0';
-                    }
+                    calcExpr = calcExpr.slice(0, -1);
+                    disp.textContent = calcExpr || '0';
                     return;
                 }
-
-                if (key === '=') {
+                if (key === '=' || key === 'sqrt' || key === 'sqr') {
                     try {
-                        const res = eval(calcExpr.replace(/×/g, '*').replace(/−/g, '-'));
-                        if (typeof res !== 'number' || !Number.isFinite(res)) {
-                            disp.textContent = 'Ошибка';
-                            calcExpr = '';
-                        } else {
-                            disp.textContent = String(Math.round(res * 10000) / 10000);
-                            calcExpr = String(disp.textContent);
-                        }
-                    } catch(e) {
-                        disp.textContent = 'Ошибка';
+                        let result = evaluateCalcExpression(calcExpr || '0');
+                        if (key === 'sqrt') result = Math.sqrt(result);
+                        if (key === 'sqr') result *= result;
+                        if (!Number.isFinite(result)) throw new Error('Invalid result');
+                        // Preserve useful significant digits, including very small numbers.
+                        calcExpr = String(Number(result.toPrecision(14)));
+                        disp.textContent = calcExpr;
+                    } catch (e) {
                         calcExpr = '';
+                        disp.textContent = 'Ошибка';
                     }
                     return;
                 }
-
-                if (key === 'sqrt') {
-                    try {
-                        const val = parseFloat(disp.textContent);
-                        const res = Math.sqrt(val);
-                        disp.textContent = String(Math.round(res * 10000) / 10000);
-                        calcExpr = String(disp.textContent);
-                    } catch(e) { disp.textContent = 'Ошибка'; }
-                    return;
+                if (/^[0-9.+−×*/()\-]$/.test(key) && calcExpr.length < 256) {
+                    calcExpr += key;
+                    disp.textContent = calcExpr;
                 }
-
-                if (key === 'sqr') {
-                    try {
-                        const val = parseFloat(disp.textContent);
-                        const res = val * val;
-                        disp.textContent = String(Math.round(res * 10000) / 10000);
-                        calcExpr = String(disp.textContent);
-                    } catch(e) { disp.textContent = 'Ошибка'; }
-                    return;
-                }
-
-                calcExpr += key;
-                disp.textContent = calcExpr;
             };
 
             // ==================== FORMULA CHEAT SHEET MODAL ====================
@@ -7623,10 +7678,17 @@ HTML_CONTENT = """<!DOCTYPE html>
                 }
             };
 
+            let aiQuotaPro = false;
+            window.openAiProOffer = function() {
+                if (userHasPro || aiQuotaPro) return;
+                window.closeAiTutor();
+                window.openProModal('Безлимитные ИИ-разборы доступны по подписке PRO.', 'ai_limit');
+            };
             function updateAiQuotaBadge(pro, remaining) {
+                aiQuotaPro = Boolean(pro || userHasPro);
                 const badge = document.getElementById('aiQuotaBadge');
                 if (!badge) return;
-                if (pro || state.subscription?.active) {
+                if (aiQuotaPro) {
                     badge.textContent = '✨ PRO — Безлимит';
                     badge.style.cursor = 'default';
                 } else if (typeof remaining === 'number') {
@@ -7702,7 +7764,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                         ? formatAiResponseHtml(cachedSimple)
                         : 'Выбери кнопку выше или задай свой вопрос — разберу решение максимально простым языком!';
                 }
-                updateAiQuotaBadge(Boolean(state.subscription?.active), null);
+                updateAiQuotaBadge(userHasPro, null);
 
                 const modal = document.getElementById('aiModal');
                 if (modal) modal.classList.add('open');
@@ -7888,7 +7950,7 @@ HTML_CONTENT = """<!DOCTYPE html>
                                     const nMs = Date.parse(sub.next_free_sprint_at);
                                     if (!Number.isNaN(nMs)) nextFreeSprintAt = nMs;
                                 }
-                                if (sub.ref_link) myReferralLink = sub.ref_link;
+                                myReferralLink = verifiedReferralLink(sub.ref_link) || myReferralLink;
                                 const badge = document.getElementById('subStatusBadge');
                                 const desc = document.getElementById('subStatusDesc');
                                 if (badge) {

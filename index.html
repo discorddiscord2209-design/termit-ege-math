@@ -3911,7 +3911,7 @@ body #floatingToolsDock svg {
     color: var(--text-muted) !important;
 }
 #dashboard .term-stats > div:first-child {
-    border-right: 1px solid var(--border) !important;
+    border-right: 0 !important;
     padding-right: 12px !important;
 }
 #dashboard .term-value {
@@ -5493,8 +5493,19 @@ html body :is(#dashboard, #tasks, #sprint, #variant, #srs, #converter, #aiModal,
 
             // STATE MANAGEMENT
             const memoryStorage = {};
-            function storageGet(k) { try { return window.localStorage.getItem(k); } catch(e) { return memoryStorage[k] || null; } }
-            function storageSet(k, v) { try { window.localStorage.setItem(k, v); } catch(e) { memoryStorage[k] = v; } }
+            const accountId=tg?.initData && Number.isSafeInteger(tg?.initDataUnsafe?.user?.id) ? tg.initDataUnsafe.user.id : null;
+            // Do not guess who owns an unscoped v2 cache. Preserve it for manual recovery.
+            const localKey=k=>k.startsWith('termit_reward_queue_')?k:'termit:v3:'+(accountId||'guest')+':'+k;
+            function storageGet(k){
+                const name=localKey(k);
+                if(Object.prototype.hasOwnProperty.call(memoryStorage,name))return memoryStorage[name];
+                try{return window.localStorage.getItem(name)}catch{return null}
+            }
+            function storageSet(k,v){
+                const name=localKey(k);
+                try{window.localStorage.setItem(name,v);delete memoryStorage[name]}
+                catch{memoryStorage[name]=v}
+            }
 
             const DEFAULT_STATE = {
                 solvedIds: [], xp: 0, variantHistory: [],
@@ -5535,32 +5546,101 @@ html body :is(#dashboard, #tasks, #sprint, #variant, #srs, #converter, #aiModal,
             }
 
             const PROGRESS_API_URL = 'https://termit-ege-bot.termit-ege-2026.workers.dev/api/progress';
-            let serverSyncTimer = null;
-
-            function syncProgressToServer(immediate = false) {
-                if (!tg || !tg.initData) return;
-                const doSend = () => {
-                    try {
-                        const payload = JSON.stringify({state: {...state, sprintHistory: state.sprintHistory.slice(-100), variantHistory: (state.variantHistory || []).slice(-50)}});
-                        fetch(PROGRESS_API_URL, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-Tg-Init-Data': tg.initData
-                            },
-                            body: payload,
-                            keepalive: new Blob([payload]).size < 60000
-                        }).catch(() => {});
-                    } catch(e) {}
-                };
-                if (immediate) {
-                    if (serverSyncTimer) { clearTimeout(serverSyncTimer); serverSyncTimer = null; }
-                    doSend();
-                } else {
-                    if (serverSyncTimer) clearTimeout(serverSyncTimer);
-                    serverSyncTimer = setTimeout(doSend, 500);
+            let serverSyncTimer=null, syncing=false, ready=false, retryMs=1500, warned=false;
+            const persistKey='termit_ege_liquid_state_v2';
+            const dirtyKey='unsent', mapKeys=['srsQueue','expertScores','converterScores'];
+            let dirty=storageGet(dirtyKey)==='1', seq=0, version=0;
+            let originals={};
+            try{originals=JSON.parse(storageGet('confirmed-maps')||'{}')}catch{}
+            function rememberMaps(data){
+                originals=Object.fromEntries(mapKeys.map(k=>[k,{...(data?.[k]||{})}]));
+                storageSet('confirmed-maps',JSON.stringify(originals));
+            }
+            function reconcile(remote){
+                if(!remote)return;
+                const maps={};
+                for(const k of mapKeys){
+                    const base=originals[k]||{}, local=state[k]||{};
+                    maps[k]={...(remote[k]||{})};
+                    if(!dirty)continue;
+                    for(const id of new Set([...Object.keys(base),...Object.keys(local)])){
+                        if(['__proto__','constructor','prototype'].includes(id))continue;
+                        if(JSON.stringify(local[id])===JSON.stringify(base[id]))continue;
+                        if(local[id]===undefined)delete maps[k][id];
+                        else maps[k][id]=local[id];
+                    }
+                }
+                if(!dirty && Number(storageGet('lastVersion')||0)!==version){
+                    for(const k of ['solvedIds','taskAttempts','variantBestScores','streak','dailySolved','sprintHistory','variantHistory'])
+                        state[k]=JSON.parse(JSON.stringify(DEFAULT_STATE[k]));
+                }
+                mergeCloudState(remote);
+                Object.assign(state,maps);
+                rememberMaps(remote);
+                storageSet(persistKey,JSON.stringify(state));
+                storageSet('lastVersion',String(version));
+                updateDashboard();
+                if(document.getElementById('converter')?.classList.contains('active'))renderConverter();
+            }
+            async function progressFetch(opts={}){
+                const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
+                try{
+                    return await fetch(PROGRESS_API_URL,{...opts,headers:{'X-Tg-Init-Data':tg.initData,...opts.headers},cache:'no-store',signal:ctrl.signal});
+                }finally{clearTimeout(timer)}
+            }
+            function syncProgressToServer(immediate=false){
+                if(!accountId || !tg?.initData)return;
+                clearTimeout(serverSyncTimer);
+                if(immediate)flushProgress();
+                else serverSyncTimer=setTimeout(flushProgress,500);
+            }
+            async function flushProgress(){
+                if(syncing||!accountId||!tg?.initData)return;
+                syncing=true;
+                let delay=0;
+                try{
+                    if(!ready){
+                        const response=await progressFetch();
+                        if(!response.ok)throw Error('restore');
+                        const res=await response.json();
+                        if(!res.ok||res.account_id!==accountId||!Number.isSafeInteger(res.updated_at))throw Error('account');
+                        version=res.updated_at;
+                        reconcile(res.state);
+                        ready=true;
+                        applyServerInfo(res);
+                    }
+                    if(dirty){
+                        const serial=seq;
+                        const snapshot={...state,sprintHistory:state.sprintHistory.slice(-100),variantHistory:(state.variantHistory||[]).slice(-50)};
+                        const payload=JSON.stringify({state:snapshot,baseVersion:version,accountId});
+                        const response=await progressFetch({method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:new Blob([payload]).size<60000});
+                        if(response.status===409){ready=false;throw Error('conflict')}
+                        if(!response.ok)throw Error(response.status===413?'size':'write');
+                        const ack=await response.json();
+                        if(!ack.ok||!Number.isSafeInteger(ack.updated_at)||ack.updated_at<=version)throw Error('ack');
+                        version=ack.updated_at;
+                        rememberMaps(JSON.parse(payload).state);
+                        storageSet('lastVersion',String(version));
+                        if(serial===seq){
+                            dirty=false;storageSet(dirtyKey,'0');
+                            if(warned)showToast('Прогресс синхронизирован');
+                        }
+                    }
+                    retryMs=1500;warned=false;
+                }catch(e){
+                    delay=e.message==='conflict'?300:retryMs;
+                    retryMs=Math.min(60000,retryMs*2);
+                    if(e.message!=='conflict'&&!warned){
+                        warned=true;
+                        showToast(e.message==='size'?'Прогресс слишком большой. Экспортируйте копию.':'Нет синхронизации. Повторим автоматически.');
+                    }
+                }finally{
+                    syncing=false;
+                    if(!ready||dirty)serverSyncTimer=setTimeout(flushProgress,delay||300);
                 }
             }
+            window.addEventListener('online',()=>syncProgressToServer(true));
+
 
             function mergeCloudState(cloudData) {
                 if (!cloudData || typeof cloudData !== 'object') return false;
@@ -5647,12 +5727,13 @@ html body :is(#dashboard, #tasks, #sprint, #variant, #srs, #converter, #aiModal,
             }
 
             function saveState() {
+                if(accountId){dirty=true;seq++;storageSet(dirtyKey,'1')}
                 const serialized = JSON.stringify(state);
                 storageSet('termit_ege_liquid_state_v2', serialized);
-                if (tg && tg.CloudStorage && tg.CloudStorage.setItem && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
+                if (ready && tg && tg.CloudStorage && tg.CloudStorage.setItem && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
                     try {
                         if (serialized.length < 4000) {
-                            tg.CloudStorage.setItem('termit_state_v2', serialized, () => {});
+                            tg.CloudStorage.setItem('termit_state_v3_'+accountId, serialized, () => {});
                         } else {
                             const compact = JSON.stringify({
                                 solvedIds: state.solvedIds,
@@ -5661,7 +5742,7 @@ html body :is(#dashboard, #tasks, #sprint, #variant, #srs, #converter, #aiModal,
                                 sprintHistory: (state.sprintHistory || []).slice(-5)
                             });
                             if (compact.length < 4000) {
-                                tg.CloudStorage.setItem('termit_core_state_v2', compact, () => {});
+                                tg.CloudStorage.setItem('termit_core_v3_'+accountId, compact, () => {});
                             }
                         }
                     } catch(e) {
@@ -5673,7 +5754,7 @@ html body :is(#dashboard, #tasks, #sprint, #variant, #srs, #converter, #aiModal,
             }
 
             document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'hidden') syncProgressToServer(true);
+                if (document.visibilityState === 'hidden'||dirty||!ready) syncProgressToServer(true);
             });
             window.addEventListener('pagehide', () => syncProgressToServer(true));
 
@@ -9590,38 +9671,12 @@ html body :is(#dashboard, #tasks, #sprint, #variant, #srs, #converter, #aiModal,
                 }
             }
 
-            // Telegram CloudStorage Auto-Restore (both full and compact keys)
-            if (tg && tg.CloudStorage && tg.CloudStorage.getItem && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
-                try {
-                    const restoreKey = (key) => {
-                        tg.CloudStorage.getItem(key, function(err, val) {
-                            if (!err && val) {
-                                try {
-                                    const cloudData = JSON.parse(val);
-                                    mergeCloudState(cloudData);
-                                } catch(e) {}
-                            }
-                        });
-                    };
-                    restoreKey('termit_state_v2');
-                    restoreKey('termit_core_state_v2');
-                } catch(e) {}
-            }
-
-            // Server-side Cloudflare D1 Auto-Restore & Subscription status
-            if (tg && tg.initData) {
-                try {
-                    fetch(PROGRESS_API_URL, {
-                        method: 'GET',
-                        headers: { 'X-Tg-Init-Data': tg.initData }
-                    })
-                    .then(r => r.ok ? r.json() : null)
-                    .then(res => {
-                        if (res && res.ok) {
+            function applyServerInfo(res){
                             if (res.subscription) {
                                 const sub = res.subscription;
                                 userHasPro = Boolean(sub.active);paintRewards();
                                 freeSprintsUsed = Number(sub.free_sprints_used || 0);
+                                if(!sub.next_free_sprint_at){nextFreeSprintAt=0;storageSet("termit_last_free_sprint_ms","0")}
                                 if (sub.next_free_sprint_at) {
                                     const nMs = Date.parse(sub.next_free_sprint_at);
                                     if (!Number.isNaN(nMs)) nextFreeSprintAt = nMs;
@@ -9669,20 +9724,26 @@ html body :is(#dashboard, #tasks, #sprint, #variant, #srs, #converter, #aiModal,
                                 try { renderTasks(); } catch(e) {}
                                 try { renderVariantPresets(); } catch(e) {}
                             }
-                            if (res.state) {
-                                const hadNew = mergeCloudState(res.state);
-                                applyAppTheme();
-                                if (hadNew) {
-                                    showToast('Прогресс восстановлен с сервера');
-                                }
-                            } else if ((state.solvedIds || []).length > 0) {
-                                syncProgressToServer(true);
+            // Telegram CloudStorage Auto-Restore (both full and compact keys)
+            if (!res.state && !dirty && tg && tg.CloudStorage && tg.CloudStorage.getItem && tg.isVersionAtLeast && tg.isVersionAtLeast('6.9')) {
+                try {
+                    const restoreKey = (key) => {
+                        tg.CloudStorage.getItem(key, function(err, val) {
+                            if (!err && val && !version) {
+                                try {
+                                    const cloudData = JSON.parse(val);
+                                    if(mergeCloudState(cloudData)) saveState();
+                                } catch(e) {}
                             }
-                        }
-                    })
-                    .catch(() => {});
+                        });
+                    };
+                    restoreKey('termit_state_v3_'+accountId);
+                    restoreKey('termit_core_v3_'+accountId);
                 } catch(e) {}
             }
+
+            }
+            syncProgressToServer(true);
 
             window.addBatchErrorsToSRS = function(ids) {
                 if (!Array.isArray(ids) || ids.length === 0) return;

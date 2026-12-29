@@ -1,4 +1,4 @@
-"""Exercise the reported defects on the actual source and builder JS, offline."""
+"""Exercise the reported defects on the canonical frontend JS, offline."""
 import json
 from pathlib import Path
 import re
@@ -6,7 +6,7 @@ import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = [ROOT / 'index.html', ROOT / 'build_full_app.py']
+SOURCES = [ROOT / 'index.html']  # Builder uses this exact maintained UI (see rebuild regression).
 
 
 def extracted(source, start, end):

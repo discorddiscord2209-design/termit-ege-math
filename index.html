@@ -4798,6 +4798,18 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                 </div>
                 <div class="heatmap-grid" id="dashHeatmap"></div>
             </div>
+            <details class="card" id="progressBackupCard">
+                <style>#progressBackupCard [hidden]{display:none!important}</style>
+                <summary class="card-title" style="cursor:pointer;margin-bottom:8px;">Резервная копия прогресса</summary>
+                <p id="progressSyncStatus" role="status" style="font-size:13px;color:var(--text-muted);margin-bottom:8px;" hidden></p>
+                <button type="button" class="btn btn-full" onclick="exportProgressJSON()">Скачать прогресс</button>
+                <div id="legacyProgressActions" style="margin-top:8px;" hidden>
+                    <p style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">На устройстве сохранилась старая копия. Она не привязана к аккаунту Telegram.</p>
+                    <button type="button" class="btn btn-full" onclick="exportLegacyProgressJSON()">Скачать старую копию</button>
+                    <button type="button" class="btn btn-full" id="restoreLegacyGuestBtn" onclick="restoreLegacyGuestProgress()" style="margin-top:6px;" hidden>Восстановить мой гостевой прогресс</button>
+                </div>
+                <button type="button" class="btn btn-full" id="retryProgressBtn" onclick="retryProgressSync()" style="margin-top:6px;" hidden>Повторить синхронизацию</button>
+            </details>
         </section>
 
         <!-- TAB 2: TASKS PRACTICE -->
@@ -5257,7 +5269,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                             <div class="formula-code"><span class="formula-math">f'(x) &gt; 0 → возрастает</span></div>
                             <div class="formula-code"><span class="formula-math">f'(x) &lt; 0 → убывает</span></div>
                             <div class="formula-code"><span class="formula-math">+ → − → максимум</span><span class="formula-note">− → + → минимум</span></div>
-                            <div class="formula-code"><span class="formula-math">S = ∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)</span></div>
+                            <div class="formula-code"><span class="formula-math">∫<sub>a</sub><sup>b</sup> f(x) dx = F(b) − F(a)</span><span class="formula-note">Площадь S = ∫<sub>a</sub><sup>b</sup> |f(x)| dx; если f(x) ≥ 0 на [a,b], можно без модуля (a ≤ b).</span></div>
                         </div>
                     </div>
                 </div>
@@ -5266,7 +5278,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                 <div id="f-log" class="formula-pane" style="display:none;">
                     <div class="formula-grid">
                         <div class="formula-card">
-                            <h4>Свойства степеней</h4><div class="pow-ref"><h5>Одинаковые основания</h5><p>a &gt; 0, x и y — любые действительные числа.</p><div class="formula-code"><span class="formula-math">a<sup>x</sup> · a<sup>y</sup> = a<sup>x + y</sup></span></div><div class="formula-code"><span class="formula-math"><span class="mfrac"><span class="mfrac-num">a<sup>x</sup></span><span class="mfrac-den">a<sup>y</sup></span></span> = a<sup>x − y</sup></span></div><div class="formula-code"><span class="formula-math">(a<sup>x</sup>)<sup>y</sup> = a<sup>xy</sup></span></div><h5>Одинаковые показатели</h5><p>a &gt; 0, b &gt; 0, x — любое действительное число.</p><div class="formula-code"><span class="formula-math">(ab)<sup>x</sup> = a<sup>x</sup> · b<sup>x</sup></span></div><div class="formula-code"><span class="formula-math">(<span class="mfrac"><span class="mfrac-num">a</span><span class="mfrac-den">b</span></span>)<sup>x</sup> = <span class="mfrac"><span class="mfrac-num">a<sup>x</sup></span><span class="mfrac-den">b<sup>x</sup></span></span></span></div><h5>Отрицательный показатель</h5><p>a &gt; 0, b &gt; 0, x — любое действительное число.</p><div class="formula-code"><span class="formula-math">a<sup>−x</sup> = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">a<sup>x</sup></span></span></span></div><div class="formula-code"><span class="formula-math">(<span class="mfrac"><span class="mfrac-num">a</span><span class="mfrac-den">b</span></span>)<sup>−x</sup> = (<span class="mfrac"><span class="mfrac-num">b</span><span class="mfrac-den">a</span></span>)<sup>x</sup></span></div><h5>Ноль и единица</h5><p>Для любого действительного a</p><div class="formula-code"><span class="formula-math">a<sup>1</sup> = a</span></div><div class="formula-code"><span class="formula-math">a<sup>0</sup> = 1,  a ≠ 0</span></div><div class="formula-code"><span class="formula-math">1<sup>a</sup> = 1</span></div><div class="formula-code"><span class="formula-math">0<sup>a</sup> = 0,  a &gt; 0</span></div><p>В школьной математике 0<sup>0</sup> и ноль в отрицательной степени не определены.</p><h5>Дробный показатель</h5><p>a &gt; 0, m — целое число, n — целое число, n ≥ 2.</p><div class="formula-code"><span class="formula-math">a<sup>1/n</sup> = <sup>n</sup>√a</span></div><div class="formula-code"><span class="formula-math">a<sup>m/n</sup> = <sup>n</sup>√(a<sup>m</sup>)</span></div><div class="formula-code"><span class="formula-math">a<sup>m/n</sup> = (<sup>n</sup>√a)<sup>m</sup></span></div><div class="formula-code"><span class="formula-math">a<sup>−m/n</sup> = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den"><sup>n</sup>√(a<sup>m</sup>)</span></span></span></div><h5>Знак и скобки</h5><p>a — любое действительное число, k — целое число, k ≥ 1.</p><div class="formula-code"><span class="formula-math">(−a)<sup>2k</sup> = a<sup>2k</sup></span></div><div class="formula-code"><span class="formula-math">(−a)<sup>2k + 1</sup> = −a<sup>2k + 1</sup></span></div><div class="formula-code"><span class="formula-math">(−2)<sup>2</sup> = 4,  −2<sup>2</sup> = −4</span></div><h5>Корень из степени</h5><p>a — любое действительное число, k — целое число, k ≥ 1.</p><div class="formula-code"><span class="formula-math">√(a<sup>2</sup>) = |a|</span></div><div class="formula-code"><span class="formula-math"><sup>2k</sup>√(a<sup>2k</sup>) = |a|</span></div><div class="formula-code"><span class="formula-math"><sup>2k+1</sup>√(a<sup>2k+1</sup>) = a</span></div><p>Например, √((−3)<sup>2</sup>) = 3. При извлечении корня чётной степени нужен модуль.</p></div></div><div class="formula-card"><h4>Свойства логарифмов</h4>
+                            <h4>Свойства степеней</h4><div class="pow-ref"><h5>Одинаковые основания</h5><p>a &gt; 0, x и y — любые действительные числа.</p><div class="formula-code"><span class="formula-math">a<sup>x</sup> · a<sup>y</sup> = a<sup>x + y</sup></span></div><div class="formula-code"><span class="formula-math"><span class="mfrac"><span class="mfrac-num">a<sup>x</sup></span><span class="mfrac-den">a<sup>y</sup></span></span> = a<sup>x − y</sup></span></div><div class="formula-code"><span class="formula-math">(a<sup>x</sup>)<sup>y</sup> = a<sup>xy</sup></span></div><h5>Одинаковые показатели</h5><p>a &gt; 0, b &gt; 0, x — любое действительное число.</p><div class="formula-code"><span class="formula-math">(ab)<sup>x</sup> = a<sup>x</sup> · b<sup>x</sup></span></div><div class="formula-code"><span class="formula-math">(<span class="mfrac"><span class="mfrac-num">a</span><span class="mfrac-den">b</span></span>)<sup>x</sup> = <span class="mfrac"><span class="mfrac-num">a<sup>x</sup></span><span class="mfrac-den">b<sup>x</sup></span></span></span></div><h5>Отрицательный показатель</h5><p>a &gt; 0, b &gt; 0, x — любое действительное число.</p><div class="formula-code"><span class="formula-math">a<sup>−x</sup> = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den">a<sup>x</sup></span></span></span></div><div class="formula-code"><span class="formula-math">(<span class="mfrac"><span class="mfrac-num">a</span><span class="mfrac-den">b</span></span>)<sup>−x</sup> = (<span class="mfrac"><span class="mfrac-num">b</span><span class="mfrac-den">a</span></span>)<sup>x</sup></span></div><h5>Ноль и единица</h5><p>Для любого действительного a</p><div class="formula-code"><span class="formula-math">a<sup>1</sup> = a</span></div><div class="formula-code"><span class="formula-math">a<sup>0</sup> = 1,  a ≠ 0</span></div><div class="formula-code"><span class="formula-math">1<sup>a</sup> = 1</span></div><div class="formula-code"><span class="formula-math">0<sup>a</sup> = 0,  a &gt; 0</span></div><p>В школьной математике 0<sup>0</sup> и ноль в отрицательной степени не определены.</p><h5>Дробный показатель</h5><p>a &gt; 0, m — целое число, n — целое число, n ≥ 2.</p><div class="formula-code"><span class="formula-math">a<sup>1/n</sup> = <sup>n</sup>√a</span></div><div class="formula-code"><span class="formula-math">a<sup>m/n</sup> = <sup>n</sup>√(a<sup>m</sup>)</span></div><div class="formula-code"><span class="formula-math">a<sup>m/n</sup> = (<sup>n</sup>√a)<sup>m</sup></span></div><div class="formula-code"><span class="formula-math">a<sup>−m/n</sup> = <span class="mfrac"><span class="mfrac-num">1</span><span class="mfrac-den"><sup>n</sup>√(a<sup>m</sup>)</span></span></span></div><h5>Знак и скобки</h5><p>a — любое действительное число, k — целое число, k ≥ 1.</p><div class="formula-code"><span class="formula-math">(−a)<sup>2k</sup> = a<sup>2k</sup></span></div><div class="formula-code"><span class="formula-math">(−a)<sup>2k + 1</sup> = −a<sup>2k + 1</sup></span></div><div class="formula-code"><span class="formula-math">(−2)<sup>2</sup> = 4,  −2<sup>2</sup> = −4</span></div><h5>Корень из степени</h5><p>a — любое действительное число, k — целое число, k ≥ 1.</p><div class="formula-code"><span class="formula-math">√(a<sup>2</sup>) = |a|</span></div><div class="formula-code"><span class="formula-math"><sup>2k</sup>√(a<sup>2k</sup>) = |a|</span></div><div class="formula-code"><span class="formula-math"><sup>2k+1</sup>√(a<sup>2k+1</sup>) = a</span></div><p>Например, √((−3)<sup>2</sup>) = 3. При извлечении корня чётной степени нужен модуль.</p></div></div><div class="formula-card"><h4>Свойства логарифмов</h4><p>a, c &gt; 0; a, c ≠ 1. Аргументы x, y, b &gt; 0; k — действительное число; m ≠ 0.</p>
                             <div class="formula-code"><span class="formula-math">log<sub>a</sub>(x · y) = log<sub>a</sub> x + log<sub>a</sub> y</span></div>
                             <div class="formula-code"><span class="formula-math">log<sub>a</sub>(<span class="mfrac"><span class="mfrac-num">x</span><span class="mfrac-den">y</span></span>) = log<sub>a</sub> x − log<sub>a</sub> y</span></div>
                             <div class="formula-code"><span class="formula-math">log<sub>a</sub>(x<sup>k</sup>) = k · log<sub>a</sub> x</span></div>
@@ -5277,7 +5289,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                     <div class="formula-card">
                         <h4>Метод рационализации (№15)</h4>
                         <p style="font-size: 13px; color: var(--text-sub); margin-bottom: 8px;">
-                            На ОДЗ (f &gt; 0, g &gt; 0, a &gt; 0, a ≠ 1) разность заменяется на произведение:
+                            На ОДЗ выражения имеют одинаковый знак (не обязательно равны). Для логарифмов: f &gt; 0, g &gt; 0, a &gt; 0, a ≠ 1; для степеней: a &gt; 0, a ≠ 1, f и g действительные; для модулей: f и g действительные.
                         </p>
                         <div class="formula-code"><span class="formula-math">log<sub>a</sub> f − log<sub>a</sub> g ↔ (a − 1)(f − g)</span></div>
                         <div class="formula-code"><span class="formula-math">log<sub>a</sub> f ↔ (a − 1)(f − 1)</span></div>
@@ -5611,14 +5623,17 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
             }
 
             const PROGRESS_API_URL = 'https://termit-ege-bot.termit-ege-2026.workers.dev/api/progress';
-            let serverSyncTimer=null, syncing=false, ready=false, retryMs=1500, warned=false;
+            let serverSyncTimer=null, syncing=false, ready=false, retryMs=1500, warned=false, oversizedPayload=null;
             const persistKey='termit_ege_liquid_state_v2';
             const dirtyKey='unsent', mapKeys=['srsQueue','expertScores','converterScores'];
             let dirty=storageGet(dirtyKey)==='1', seq=0, version=0;
             let originals={};
             try{originals=JSON.parse(storageGet('confirmed-maps')||'{}')}catch{}
+            function hasProgressMap(data,k){
+                return !!data && Object.prototype.hasOwnProperty.call(data,k) && data[k] !== null && typeof data[k] === 'object' && !Array.isArray(data[k]);
+            }
             function rememberMaps(data){
-                originals=Object.fromEntries(mapKeys.map(k=>[k,{...(data?.[k]||{})}]));
+                originals=Object.fromEntries(mapKeys.map(k=>[k,{...(hasProgressMap(data,k)?data[k]:(originals[k]||{}))}]));
                 storageSet('confirmed-maps',JSON.stringify(originals));
             }
             function reconcile(remote){
@@ -5626,7 +5641,8 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                 const maps={};
                 for(const k of mapKeys){
                     const base=originals[k]||{}, local=state[k]||{};
-                    maps[k]={...(remote[k]||{})};
+                    if(!hasProgressMap(remote,k)){maps[k]={...local};continue;}
+                    maps[k]={...remote[k]};
                     if(!dirty)continue;
                     for(const id of new Set([...Object.keys(base),...Object.keys(local)])){
                         if(['__proto__','constructor','prototype'].includes(id))continue;
@@ -5637,7 +5653,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                 }
                 if(!dirty && Number(storageGet('lastVersion')||0)!==version){
                     for(const k of ['solvedIds','taskAttempts','variantBestScores','streak','dailySolved','sprintHistory','variantHistory'])
-                        state[k]=JSON.parse(JSON.stringify(DEFAULT_STATE[k]));
+                        if(Object.prototype.hasOwnProperty.call(remote,k) && remote[k] !== null && typeof remote[k] === 'object' && Array.isArray(remote[k]) === Array.isArray(DEFAULT_STATE[k])) state[k]=JSON.parse(JSON.stringify(DEFAULT_STATE[k]));
                 }
                 mergeCloudState(remote);
                 Object.assign(state,maps);
@@ -5659,6 +5675,10 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                 if(immediate)flushProgress();
                 else serverSyncTimer=setTimeout(flushProgress,500);
             }
+            function progressPayload(){
+                const snapshot={...state,sprintHistory:state.sprintHistory.slice(-100),variantHistory:(state.variantHistory||[]).slice(-50)};
+                return JSON.stringify({state:snapshot,baseVersion:version,accountId});
+            }
             async function flushProgress(){
                 if(syncing||!accountId||!tg?.initData)return;
                 syncing=true;
@@ -5668,7 +5688,11 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                         const response=await progressFetch();
                         if(!response.ok)throw Error('restore');
                         const res=await response.json();
-                        if(!res.ok||res.account_id!==accountId||!Number.isSafeInteger(res.updated_at))throw Error('account');
+                        if(!res.ok)throw Error('restore');
+                        if(res.account_id!==accountId || !Number.isSafeInteger(res.updated_at)){
+                            if(res.account_id===accountId && res.subscription)applyServerInfo(res);
+                            throw Error(res.account_id != null && res.account_id!==accountId ? 'account' : 'contract');
+                        }
                         version=res.updated_at;
                         reconcile(res.state);
                         ready=true;
@@ -5676,11 +5700,13 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                     }
                     if(dirty){
                         const serial=seq;
-                        const snapshot={...state,sprintHistory:state.sprintHistory.slice(-100),variantHistory:(state.variantHistory||[]).slice(-50)};
-                        const payload=JSON.stringify({state:snapshot,baseVersion:version,accountId});
+                        const payload=progressPayload();
+                        if(payload===oversizedPayload)return;
+                        oversizedPayload=null;
                         const response=await progressFetch({method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:new Blob([payload]).size<60000});
                         if(response.status===409){ready=false;throw Error('conflict')}
-                        if(!response.ok)throw Error(response.status===413?'size':'write');
+                        if(response.status===413){oversizedPayload=payload;throw Error('size');}
+                        if(!response.ok)throw Error('write');
                         const ack=await response.json();
                         if(!ack.ok||!Number.isSafeInteger(ack.updated_at)||ack.updated_at<=version)throw Error('ack');
                         version=ack.updated_at;
@@ -5692,16 +5718,24 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                         }
                     }
                     retryMs=1500;warned=false;
+                    if(!dirty) setProgressStatus('');
                 }catch(e){
                     delay=e.message==='conflict'?300:retryMs;
                     retryMs=Math.min(60000,retryMs*2);
+                    if(e.message==='size'){
+                        setProgressStatus('Сервер отклонил размер прогресса. Скачайте резервную копию.');
+                    }else if(e.message==='contract'||e.message==='account'){
+                        setProgressStatus('Не удалось подтвердить формат или аккаунт сервера. Текущий прогресс не отправлен; синхронизацию повторим без перезаписи данных.');
+                    }else if(e.message!=='conflict'){
+                        setProgressStatus('Нет синхронизации. Локальный прогресс сохранён.');
+                    }
                     if(e.message!=='conflict'&&!warned){
                         warned=true;
-                        showToast(e.message==='size'?'Прогресс слишком большой. Экспортируйте копию.':'Нет синхронизации. Повторим автоматически.');
+                        showToast(e.message==='size'?'Прогресс слишком большой. Скачайте копию на Главной.':e.message==='contract'||e.message==='account'?'Синхронизация пока недоступна. Прогресс сохранён локально.':'Нет синхронизации. Повторим автоматически.');
                     }
                 }finally{
                     syncing=false;
-                    if(!ready||dirty)serverSyncTimer=setTimeout(flushProgress,delay||300);
+                    if(!ready||(dirty&&(!oversizedPayload||progressPayload()!==oversizedPayload)))serverSyncTimer=setTimeout(flushProgress,delay||300);
                 }
             }
             window.addEventListener('online',()=>syncProgressToServer(true));
@@ -5824,16 +5858,66 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
             window.addEventListener('pagehide', () => syncProgressToServer(true));
 
             // EXPORT & IMPORT PROGRESS
-            window.exportProgressJSON = function() {
-                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
-                const a = document.createElement('a');
-                a.setAttribute("href", dataStr);
-                a.setAttribute("download", `termit_ege_backup_${new Date().toISOString().slice(0,10)}.json`);
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                playSuccessSound();
-                showToast("Прогресс сохранён в файл бэкапа");
+            function setProgressStatus(message){
+                const status=document.getElementById('progressSyncStatus');
+                if(status){status.textContent=message;status.hidden=!message;}
+                const panel=document.getElementById('progressBackupCard');
+                if(panel&&message)panel.open=true;
+                const retry=document.getElementById('retryProgressBtn');
+                if(retry)retry.hidden=!message||!accountId;
+            }
+            window.retryProgressSync=function(){
+                if(!accountId)return;
+                oversizedPayload=null;warned=false;retryMs=1500;
+                syncProgressToServer(true);
+            };
+            function legacyProgressRaw(){
+                try{
+                    const raw=window.localStorage.getItem(persistKey);
+                    const data=raw&&JSON.parse(raw);
+                    return data&&typeof data==='object'&&!Array.isArray(data)&&Array.isArray(data.solvedIds)?raw:null;
+                }catch{return null;}
+            }
+            function refreshLegacyProgressActions(){
+                const actions=document.getElementById('legacyProgressActions'), restore=document.getElementById('restoreLegacyGuestBtn');
+                const raw=legacyProgressRaw();
+                if(actions)actions.hidden=!raw;
+                const panel=document.getElementById('progressBackupCard');
+                if(panel&&raw&&storageGet('legacy-guest-restored')!=='1')panel.open=true;
+                if(restore)restore.hidden=!!accountId||!!tg?.initData||!raw||storageGet('legacy-guest-restored')==='1';
+            }
+            function downloadProgress(raw,label){
+                const url=URL.createObjectURL(new Blob([raw],{type:'application/json;charset=utf-8'}));
+                const a=document.createElement('a');
+                a.href=url;a.download=`termit_${label}_${new Date().toISOString().slice(0,10)}.json`;
+                document.body.appendChild(a);a.click();a.remove();
+                setTimeout(()=>URL.revokeObjectURL(url),60000);
+                showToast('Резервная копия подготовлена к скачиванию');
+            }
+            window.exportProgressJSON=function(){downloadProgress(JSON.stringify(state,null,2),'progress');};
+            window.exportLegacyProgressJSON=function(){
+                const raw=legacyProgressRaw();
+                if(!raw)return;
+                if(!confirm('Скачайте старую копию, только если это ваш прогресс на этом устройстве. Она не будет привязана к Telegram. Продолжить?'))return;
+                downloadProgress(raw,'legacy');
+            };
+            window.restoreLegacyGuestProgress=function(){
+                if(accountId||tg?.initData||storageGet('legacy-guest-restored')==='1')return;
+                const raw=legacyProgressRaw();
+                if(!raw||!confirm('Это ваш старый гостевой прогресс? Объединим его с текущим гостевым прогрессом на устройстве, без отправки в Telegram.'))return;
+                try{
+                    const previous=JSON.parse(raw);
+                    previous.solvedIds=previous.solvedIds.filter(id=>Number.isSafeInteger(id)&&taskById.has(id));
+                    for(const k of ['taskAttempts','srsQueue','expertScores','converterScores','variantBestScores']){
+                        if(!hasProgressMap(previous,k))delete previous[k];
+                        else previous[k]=Object.fromEntries(Object.entries(previous[k]).filter(([key])=>!['__proto__','constructor','prototype'].includes(key)));
+                    }
+                    if(storageGet(persistKey))delete previous.converterScores;
+                    mergeCloudState(previous);
+                    storageSet('legacy-guest-restored','1');
+                    saveState();refreshLegacyProgressActions();
+                    showToast('Гостевой прогресс восстановлен. Старая копия сохранена.');
+                }catch{showToast('Не удалось восстановить старую копию. Скачайте её, чтобы не потерять данные.');}
             };
 
             window.importProgressFile = function(file) {
@@ -6942,8 +7026,12 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                 return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
             }
 
-            function createTaskHTML(t) {
-                const isLocked = !userHasPro && !FREE_TASK_IDS.has(t.id);
+            function taskControl(id){
+                const active=document.querySelector('.section.active');
+                return active?.querySelector('#'+CSS.escape(id)) || document.getElementById(id);
+            }
+            function createTaskHTML(t, freeExamTask = false) {
+                const isLocked = !userHasPro && !FREE_TASK_IDS.has(t.id) && freeExamTask !== true;
                 if (isLocked) {
                     const plainPreview = String(t.text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 95);
                     const lockReason = t.part === 1
@@ -7117,9 +7205,9 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
             }
 
             function mountStudyTools(id){
-                const card=document.getElementById('taskCard-'+id),t=taskById.get(id);
-                const anchor=document.getElementById('statusAlert-'+id);
-                if(!userHasPro||!card||!t||!anchor||document.getElementById('stepbox-'+id))return;
+                const card=taskControl('taskCard-'+id),t=taskById.get(id);
+                const anchor=taskControl('statusAlert-'+id);
+                if(!userHasPro||!card||!t||!anchor||taskControl('stepbox-'+id))return;
                 // Step-by-Step Solver steps (sequential real steps + final answer)
                 const rawSteps = Array.isArray(t.steps) && t.steps.length
                     ? t.steps.slice()
@@ -7183,7 +7271,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
             }
 
             window.toggleAnswerMinus = function(inputId) {
-                const inp = document.getElementById(inputId);
+                const inp = taskControl(inputId);
                 if (!inp) return;
                 playClickSound();
                 const val = inp.value;
@@ -7197,7 +7285,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
             };
 
             window.toggleInputKeyboardMode = function(inputId, btn) {
-                const inp = document.getElementById(inputId);
+                const inp = taskControl(inputId);
                 if (!inp) return;
                 playClickSound();
                 const curMode = inp.getAttribute('inputmode') || 'decimal';
@@ -7209,7 +7297,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
             };
 
             window.insertMathChar = function(inputId, ch) {
-                const el = document.getElementById(inputId);
+                const el = taskControl(inputId);
                 if (!el) return;
                 playClickSound();
                 const start = el.selectionStart ?? el.value.length;
@@ -7236,7 +7324,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
             window.handlePart2CriteriaSelect = function(taskId, pts) {
                 setPart2Score(taskId, pts);
                 variantPart2Scores[taskId] = pts;
-                const markBtn = document.getElementById(`markPart2Btn-${taskId}`);
+                const markBtn = taskControl(`markPart2Btn-${taskId}`);
                 if (markBtn) markBtn.textContent = `Зафиксировать (${pts} б.)`;
                 renderVariantStepper();
                 showToast(`Оценка за №${taskId}: ${pts} б.`);
@@ -7246,8 +7334,8 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                 playClickSound();
                 const t = taskById.get(taskId);
                 if (!t) return;
-                const input = document.getElementById(`ans-${taskId}`);
-                const resBox = document.getElementById(`part2VerifyResult-${taskId}`);
+                const input = taskControl(`ans-${taskId}`);
+                const resBox = taskControl(`part2VerifyResult-${taskId}`);
                 const userAns = input ? input.value.trim() : (variantPart2Answers[taskId] || '');
                 
                 variantAnswers[taskId] = userAns;
@@ -7277,7 +7365,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                 
                 if (userHasPro) {
                     mountStudyTools(taskId);
-                const solBox = document.getElementById(`solbox-${taskId}`);
+                const solBox = taskControl(`solbox-${taskId}`);
                     if (solBox) solBox.classList.add('open');
                 }
                 
@@ -7294,7 +7382,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
             }
             // FIGURE HIGHLIGHT TOGGLE
             window.toggleFigureHighlight = function(taskId) {
-                const box = document.getElementById(`figbox-${taskId}`);
+                const box = taskControl(`figbox-${taskId}`);
                 if (!box) return;
                 box.classList.toggle('highlighted');
                 playClickSound();
@@ -7309,22 +7397,22 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                     return;
                 }
                 mountStudyTools(taskId);
-                const box = document.getElementById(`stepbox-${taskId}`);
+                const box = taskControl(`stepbox-${taskId}`);
                 if (!box) return;
                 box.classList.toggle('open');
             };
 
             window.advanceStepSolver = function(taskId) {
                 playClickSound();
-                const box = document.getElementById(`stepbox-${taskId}`);
+                const box = taskControl(`stepbox-${taskId}`);
                 if (!box) return;
                 const items = Array.from(box.querySelectorAll('.step-item'));
                 for (let i = 0; i < items.length; i++) {
                     if (!items[i].classList.contains('visible')) {
                         items[i].classList.add('visible');
                         if (i === items.length - 1) {
-                            const btn = document.getElementById(`btnNextStep-${taskId}`);
-                            const btnAll = document.getElementById(`btnAllSteps-${taskId}`);
+                            const btn = taskControl(`btnNextStep-${taskId}`);
+                            const btnAll = taskControl(`btnAllSteps-${taskId}`);
                             if (btn) btn.style.display = 'none';
                             if (btnAll) btnAll.style.display = 'none';
                         }
@@ -7334,11 +7422,11 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
             };
             window.revealAllSteps = function(taskId) {
                 playClickSound();
-                const box = document.getElementById(`stepbox-${taskId}`);
+                const box = taskControl(`stepbox-${taskId}`);
                 if (!box) return;
                 box.querySelectorAll('.step-item').forEach(el => el.classList.add('visible'));
-                const btn = document.getElementById(`btnNextStep-${taskId}`);
-                const btnAll = document.getElementById(`btnAllSteps-${taskId}`);
+                const btn = taskControl(`btnNextStep-${taskId}`);
+                const btnAll = taskControl(`btnAllSteps-${taskId}`);
                 if (btn) btn.style.display = 'none';
                 if (btnAll) btnAll.style.display = 'none';
             };
@@ -7351,7 +7439,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                     return;
                 }
                 mountStudyTools(id);
-                const el = document.getElementById(`hintbox-${id}`);
+                const el = taskControl(`hintbox-${id}`);
                 if (el) el.classList.toggle('open');
             };
 
@@ -7363,15 +7451,15 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                     return;
                 }
                 mountStudyTools(id);
-                const el = document.getElementById(`solbox-${id}`);
+                const el = taskControl(`solbox-${id}`);
                 if (el) el.classList.toggle('open');
             };
 
             // ANSWER CHECKER FOR PART 1
             window.checkTaskAnswer = function(id) {
                 const t = taskById.get(id);
-                const input = document.getElementById(`ans-${id}`);
-                const alertEl = document.getElementById(`statusAlert-${id}`);
+                const input = taskControl(`ans-${id}`);
+                const alertEl = taskControl(`statusAlert-${id}`);
                 if (!t || !input || !alertEl) return;
 
                 const userVal = normalizeAnswer(input.value);
@@ -7984,7 +8072,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                 if (!currentVariantTasks || currentVariantTasks.length === 0) return;
                 const t = currentVariantTasks[variantCurrentIdx];
                 if (!t) return;
-                const inp = document.getElementById(`ans-${t.id}`);
+                const inp = document.getElementById('variantTaskContainer')?.querySelector(`#ans-${t.id}`);
                 if (inp) {
                     variantAnswers[t.id] = inp.value;
                     if (t.part === 2) variantPart2Answers[t.id] = inp.value;
@@ -8056,7 +8144,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                     </div>
                 `;
                 
-                box.innerHTML = createTaskHTML(t) + navBarHTML;
+                box.innerHTML = createTaskHTML(t, activeVariantId === 'v1') + navBarHTML;
             }
 
             window.finishVariantSummary = function() {
@@ -9393,9 +9481,9 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                 }
                 const t = taskById.get(taskId);
                 if (!t) return;
-                const input = document.getElementById(`ans-${taskId}`);
-                const resBox = document.getElementById(`part2VerifyResult-${taskId}`);
-                const btn = document.getElementById(`aiCheckBtn-${taskId}`);
+                const input = taskControl(`ans-${taskId}`);
+                const resBox = taskControl(`part2VerifyResult-${taskId}`);
+                const btn = taskControl(`aiCheckBtn-${taskId}`);
                 const userSolution = input ? input.value.trim() : (variantPart2Answers[taskId] || '').trim();
 
                 if (!userSolution) {
@@ -9466,7 +9554,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
                         variantPart2Scores[taskId] = score;
                         const radio = document.querySelector(`input[name="crit-${taskId}"][value="${score}"]`);
                         if (radio) radio.checked = true;
-                        const markBtn = document.getElementById(`markPart2Btn-${taskId}`);
+                        const markBtn = taskControl(`markPart2Btn-${taskId}`);
                         if (markBtn) markBtn.textContent = `Зафиксировать (${score} б.)`;
                         renderVariantStepper();
                         showToast(`ИИ-проверка: ${score} из ${maxPts} б.`);
@@ -9804,6 +9892,7 @@ body :is(#dailyGoalFill,#goalProgress){width:100%!important;transform:scaleX(0);
             }
 
             }
+            refreshLegacyProgressActions();
             syncProgressToServer(true);
 
             window.addBatchErrorsToSRS = function(ids) {

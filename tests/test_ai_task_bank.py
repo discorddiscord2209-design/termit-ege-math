@@ -40,6 +40,7 @@ class AiBankTests(unittest.TestCase):
         explain = extract('window.requestAiExplain = async function', '\n\n            // Listeners for bottom navigation')
         payload = '''const assert = require('node:assert/strict');
 const FIPI_TASKS = ''' + json.dumps(APP_TASKS, ensure_ascii=False) + ''';
+const taskById = new Map(FIPI_TASKS.map(t=>[t.id,t]));
 const window = {}; const document = {getElementById: () => null};
 const tg = {initData:'test-only'}, AI_EXPLAIN_URL = '/mock';
 const aiSessionCache = {}; let aiBusy = false, currentAiTaskId = 0;
